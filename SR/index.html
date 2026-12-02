@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="월별 봉사 보고 입력 · 연간 분석 도구">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Service Report">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6f6b'/%3E%3Cpath d='M18 44V30M30 44V22M42 44V34' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Service Report v1.9</title>
+<style>
+:root{
+  --bg:#f4f5f2; --card:#ffffff; --ink:#1d2623; --sub:#66716c; --line:#dfe3de;
+  --accent:#1f6f6b; --accent-soft:#e3f0ee; --warn:#b4541a; --warn-soft:#fbeee4; --danger:#a83232;
+  --bro:#edf3f9; --bro-ink:#36506b; --sis:#f9eff3; --sis-ink:#7a4a5c;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:14px;line-height:1.5}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.head-in{max-width:1180px;margin:0 auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px}
+h1{font-size:18px;margin:0 0 10px;letter-spacing:-.02em}
+h1 .ver{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+nav{display:flex;gap:2px}
+nav button{border:0;background:none;font:inherit;font-weight:600;color:var(--sub);padding:9px 14px;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+section.page{display:none}
+section.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 4px}
+.card .hint{color:var(--sub);font-size:12.5px;margin:0 0 12px}
+details.card>summary{cursor:pointer;font-weight:700;font-size:15px}
+details.card[open]>summary{margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.bar .sp{flex:1}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub)}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=month],input[type=search],input[type=password],input[type=url],select,textarea{
+  border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff;min-height:34px}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible,th:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+textarea{width:100%;min-height:120px;resize:vertical;font-family:inherit}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;min-height:34px;cursor:pointer;font-weight:600}
+.btn:hover{background:#f3f5f3}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:3px 8px;min-height:28px;font-size:12.5px}
+.btn.del{color:var(--danger)}
+.month-nav{display:flex;align-items:center;gap:4px}
+.month-nav .ym{font-size:20px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;border:0;background:none;padding:0 6px;min-height:0;width:auto}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.badge.dirty{background:var(--warn-soft);color:var(--warn)}
+.nm{display:inline-block;padding:3px 10px;border-radius:6px;font-weight:600}
+.nm.gm{background:var(--bro);color:var(--bro-ink)}
+.nm.gf{background:var(--sis);color:var(--sis-ink)}
+.savebox{display:flex;flex-direction:column;align-items:center;gap:2px}
+.savebox small{font-size:11px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.savebox small.dirty{color:var(--warn);font-weight:700}
+.tv{font-weight:600;color:var(--sub)}
+#listTable input[type=number]::-webkit-outer-spin-button,#listTable input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#listTable input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.stat.goal{background:var(--accent-soft);border-color:#c5ddd9}
+.stat.goal b{color:var(--accent)}
+details.card>summary .badge{margin-left:4px;vertical-align:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;vertical-align:middle}
+.seg button{border:0;background:#fff;padding:4px 10px;min-height:32px;cursor:pointer;font-weight:600;color:var(--sub)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on[data-gv="남"]{background:var(--bro);color:var(--bro-ink)}
+.seg button.on[data-gv="여"]{background:var(--sis);color:var(--sis-ink)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+thead th{background:#f0f3f0;font-size:12.5px;color:var(--sub);position:sticky;top:0}
+tbody tr:hover{background:#fafbf9}
+tfoot td{background:#f7f9f7;font-weight:700;border-bottom:0;border-top:1px solid var(--line)}
+tfoot tr+tr td{border-top:0;font-weight:600;color:var(--sub)}
+td.num,th.num{text-align:right}
+td input[type=number]{width:72px;text-align:right}
+td input.note{width:100%;min-width:140px}
+.yn{width:38px;min-height:30px;border-radius:7px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--sub);cursor:pointer}
+.yn.y{background:var(--accent);border-color:var(--accent);color:#fff}
+.empty{padding:36px 16px;text-align:center;color:var(--sub)}
+.pivot td,.pivot th{text-align:right;padding:6px 10px}
+.pivot td:first-child,.pivot th:first-child{text-align:left;position:sticky;left:0;background:#fff;font-weight:600}
+.pivot thead th:first-child{background:#f0f3f0}
+.pivot tfoot td:first-child{background:#f7f9f7}
+.pivot .tot{background:#f7f9f7;font-weight:700}
+.pivot a{color:var(--accent);text-decoration:none;cursor:pointer}
+.pivot a:hover{text-decoration:underline}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat b{display:block;font-size:20px;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--sub)}
+.chart{display:flex;align-items:flex-end;gap:6px;height:150px;padding:8px 4px 0;border-bottom:1px solid var(--line)}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.chart .v{font-size:11px;color:var(--sub)}
+.chart .b{width:70%;max-width:34px;background:var(--accent);border-radius:4px 4px 0 0;min-height:1px}
+.chart .b.off{background:var(--line)}
+.chart-x{display:flex;gap:6px;padding:4px 4px 0;margin-bottom:14px}
+.chart-x span{flex:1;text-align:center;font-size:11px;color:var(--sub)}
+.set-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.set-head h2{font-size:17px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.grid2 h3{font-size:14px;margin:0 0 4px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:28px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:3px 6px 3px 12px;font-weight:600;font-size:13px}
+.chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:14px;line-height:1;padding:2px 5px;border-radius:99px}
+.chip button:hover{background:rgba(0,0,0,.08)}
+#mTable input[type=text]{width:110px}
+dialog{border:0;border-radius:12px;padding:0;max-width:520px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,30,28,.45)}
+.dlg-in{padding:20px}
+.dlg-in h3{margin:0 0 12px;font-size:16px}
+.rel{border-top:1px solid var(--line);padding:12px 0}
+.rel b{color:var(--accent)}
+.rel small{color:var(--sub);margin-left:6px}
+.rel ul{margin:6px 0 0;padding-left:18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;max-width:calc(100% - 32px)}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+#listTable th,#listTable td,#listTable td input[type=number],#listTable td input.note{text-align:center}
+th[data-sort],th[data-msort]{cursor:pointer;user-select:none}
+th[data-sort]:hover,th[data-msort]:hover{color:var(--accent)}
+.toolbox{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:12px;background:#fafbf9}
+.toolbox>summary{cursor:pointer;font-weight:600;color:var(--sub);font-size:13.5px;padding:2px 0}
+.toolbox[open]>summary{margin-bottom:10px;color:var(--ink)}
+.toolbox>.bar:last-child{margin-bottom:0}
+.subbar{background:var(--accent-soft);border-radius:8px;padding:8px 10px}
+#copyBar label{display:inline-flex;gap:4px;align-items:center;margin-right:6px;cursor:pointer}
+#p-year th,#p-year td,#p-year .pivot td:first-child,#p-year .pivot th:first-child{text-align:center}
+#listTable td input.note{text-align:left}
+#listFoot tr.rp td{background:#eef4f3;color:var(--accent)}
+#listFoot tr.rp:first-of-type td,#listFoot tr.rp + tr.rp td{border-top:0}
+#listFoot tr:nth-child(3) td{border-top:1px solid var(--line)}
+#pOptBar{background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.optrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0}
+.optrow b{font-size:12px;color:var(--sub);min-width:62px}
+.optrow label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.optrow label.nodata{color:#9aa39e}
+.optrow .sp{flex:1}
+.m-only{display:none}
+body.locked>header,body.locked>main{display:none}
+.login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}
+.login[hidden]{display:none}
+.login-card{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 24px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(20,30,28,.06)}
+.lg-head{text-align:center;margin-bottom:6px}
+.lg-head h2{font-size:19px;margin:10px 0 2px;letter-spacing:-.02em}
+.lg-head h2 .ver{font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:99px;margin-left:4px;vertical-align:2px}
+.lg-head p{margin:0;color:var(--sub);font-size:13px}
+#lgCred{display:flex;flex-direction:column;gap:12px}
+.login-card input{width:100%;font-size:16px;min-height:42px}
+.login-card .btn.pri{min-height:44px;font-size:15px}
+.lg-note{margin:0;padding:10px 12px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:13px}
+.lg-err{margin:0;min-height:1em;color:var(--danger);font-size:13px}
+.lg-err:empty{display:none}
+.lnk{border:0;background:none;color:var(--sub);font-size:12.5px;cursor:pointer;text-decoration:underline;padding:4px}
+.sync{order:3;margin:0 0 10px auto;border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer;white-space:nowrap}
+.sync[data-s=busy],.sync[data-s=pending]{color:var(--sub)}
+.sync[data-s=offline],.sync[data-s=conflict],.sync[data-s=stale]{color:var(--warn);border-color:#f0cfb8;background:var(--warn-soft)}
+.acct{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:12px}
+.acct>div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+.acct span{display:block;font-size:11.5px;color:var(--sub)}
+.acct b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+#pwForm{padding-top:12px;border-top:1px solid var(--line)}
+.cf-btns{display:grid;gap:8px}
+.cf-btns .btn{display:flex;flex-direction:column;align-items:flex-start;padding:10px 14px;text-align:left}
+.cf-btns small{font-weight:400;font-size:12px;opacity:.85}
+#listTable.sel-off tr>*:first-child{display:none}
+@media (max-width:720px){
+  body{font-size:15px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  input[type=text],input[type=number],input[type=month],input[type=search],input[type=password],input[type=url],select,textarea{font-size:16px;min-height:40px}
+  .btn{min-height:40px}
+  .btn.sm{min-height:36px;font-size:13px}
+  .m-only{display:inline-block}
+  .head-in{padding:10px 12px 0;gap:6px}
+  h1{font-size:16px;margin:0}
+  nav{width:100%;order:4}
+  .sync{order:2;margin:0 0 0 auto}
+  #pwForm>label.f{flex:1 1 100%}
+  #pwForm>label.f input{width:100%}
+  #pwForm>.btn{flex:1 1 100%}
+  nav button{flex:1;padding:10px 4px;font-size:15px}
+  main{padding:12px}
+  .card{padding:12px;margin-bottom:12px}
+  details.card>summary{font-size:16px;padding:2px 0}
+  .card .hint{font-size:12.5px}
+  #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+
+  /* 보고: 상단 */
+  #p-list .card>.bar:first-child{gap:8px}
+  #p-list .month-nav{width:100%;justify-content:space-between}
+  #p-list .month-nav .ym{font-size:19px;text-align:center;flex:1;min-width:0}
+  #p-list .card>.bar:first-child>.sp{display:none}
+  .toolbox .tools>.btn{flex:1 1 0;padding:6px 4px;font-size:13.5px}
+  #partBar>.hint{flex:1 1 100%}
+  #partBar>.btn{flex:1 1 calc(50% - 8px)}
+  #partBar>.sp,#copyBar>.sp{display:none}
+  #copyBar>[data-lall]{flex:1 1 calc(50% - 8px)}
+  #p-list .savebox{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row-reverse;justify-content:space-between;align-items:center;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(20,30,28,.06)}
+  #p-list .savebox .btn{min-width:132px;min-height:44px;font-size:16px}
+  #p-list .savebox small{font-size:13px}
+  #filterBar>input,#filterBar>select{flex:1 1 calc(50% - 8px);min-width:0}
+  #filterBar>#fName{flex-basis:100%;width:auto!important}
+  #filterBar>#fReset{flex:1 1 100%}
+  #copyBar{gap:6px 10px}
+  #copyBar #copyCols{display:flex;flex-wrap:wrap;gap:6px 12px;width:100%}
+  #copyBar .sp{display:none}
+  #copyBar #copyGo{flex:1 1 100%;min-height:40px}
+
+  /* 보고: 카드형 표 */
+  #listTable,#listTable tbody,#listTable tfoot{display:block}
+  #listTable thead{display:none}
+  #p-list .tw{border:0;overflow:visible}
+  #listTable tbody tr[data-id]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;
+    padding:12px;margin-bottom:8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+  #listTable tbody tr[data-id]:hover{background:var(--card)}
+  #listTable td{display:block;border:0;padding:0;white-space:normal;text-align:left}
+  #listTable tbody td:nth-child(1){grid-area:1/1;align-self:center;z-index:1;width:28px}
+  #listTable tbody td:nth-child(2){grid-area:1/1/2/4;align-self:center;padding-left:34px}
+  #listTable tbody td:nth-child(3){grid-area:1/4;align-self:center;text-align:right}
+  #listTable tbody td:nth-child(9){grid-area:2/1/3/-1;font-size:12.5px;color:var(--sub);margin-top:-4px;padding-left:34px}
+  #listTable tbody td:nth-child(9):empty{display:none}
+  #listTable tbody td:nth-child(4){grid-area:3/1}
+  #listTable tbody td:nth-child(5){grid-area:3/2}
+  #listTable tbody td:nth-child(6){grid-area:3/3}
+  #listTable tbody td:nth-child(8){grid-area:3/4}
+  #listTable tbody td:nth-child(7){grid-area:4/1/5/-1}
+  #listTable tbody td:nth-child(n+4):not(:nth-child(9))::before,#listTable tfoot td:nth-child(n+4)::before{display:block;font-size:11.5px;color:var(--sub);margin-bottom:3px;text-align:left}
+  #listTable td:nth-child(4)::before{content:'참여'}
+  #listTable td:nth-child(5)::before{content:'연구'}
+  #listTable td:nth-child(6)::before{content:'시간'}
+  #listTable tbody td:nth-child(7)::before{content:'비고'}
+  #listTable td:nth-child(8)::before{content:'비고시간'}
+  #listTable td input[type=number],#listTable td input.note{width:100%;min-width:0;text-align:left}
+  #listTable td input[type=checkbox]{width:20px;height:20px}
+  #listTable .yn{width:100%;min-height:40px}
+  #listTable .nm{font-size:15.5px;padding:4px 10px}
+  #listTable.sel-off tbody td:nth-child(2),#listTable.sel-off tbody td:nth-child(9){padding-left:0}
+  #listTable tbody td.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:var(--radius)}
+  #listTable tfoot tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;padding:10px 12px;border-radius:8px;margin-top:6px;background:#f3f6f3}
+  #listTable tfoot tr.rp{background:#eaf3f1}
+  #listTable tfoot td{background:none!important;border:0!important;text-align:left}
+  #listTable tfoot td:nth-child(1),#listTable tfoot td:nth-child(3),#listTable tfoot td:nth-child(7),#listTable tfoot td:nth-child(9){display:none}
+  #listTable tfoot td:nth-child(2){grid-column:1/-1;font-weight:700}
+  #listTable tfoot td:nth-child(8):empty{visibility:hidden}
+
+  /* 연간 분석 */
+  #p-year .bar>label.f{flex:1 1 calc(50% - 8px);min-width:0}
+  #p-year .bar>label.f select,#p-year .bar>label.f input{width:100%!important}
+  #p-year .bar>.sp{display:none}
+  #p-year .bar>.btn{flex:1 1 calc(50% - 8px);white-space:nowrap}
+  .btn{white-space:nowrap}
+  #pSel{flex:1 1 100%}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat b{font-size:18px}
+  .chart{height:120px;gap:3px}
+  .chart .v{font-size:10px}
+  .chart-x{gap:3px}
+  .chart-x span{font-size:10px}
+  .pivot td,.pivot th{padding:6px 8px;font-size:13px}
+  .optrow{gap:6px 12px}
+  .optrow b{flex:1 1 100%}
+  .optrow .sp{display:none}
+
+  /* 설정 */
+  .set-head h2{font-size:16px}
+  #syncBar{flex-direction:column;align-items:stretch}
+  #syncBtn{width:100%}
+  #bulkBar>select,#bulkBar>#bkValBox{flex:1 1 calc(50% - 8px)}
+  #bulkBar>#bkValBox>*{width:100%!important}
+  #mTable,#mTable tbody{display:block}
+  #mTable thead{display:none}
+  #p-set .tw{border:0;overflow:visible}
+  #mTable tbody tr[data-id]{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;margin-bottom:8px;border:1px solid var(--line);border-radius:var(--radius)}
+  #mTable td{display:block;border:0;padding:0}
+  #mTable td:nth-child(1) input{width:20px;height:20px}
+  #mTable td:nth-child(2){flex:1 1 0;min-width:0}
+  #mTable td:nth-child(2) input{width:100%}
+  #mTable td.mdel{order:2}
+  #mTable td:nth-child(3){order:3;flex:1 1 100%}
+  #mTable td:nth-child(3) .seg{display:flex}
+  #mTable td:nth-child(3) .seg button{flex:1;min-height:38px}
+  #mTable td:nth-child(4),#mTable td:nth-child(5){order:4;flex:1 1 calc(50% - 4px)}
+  #mTable td:nth-child(4) select,#mTable td:nth-child(5) select{width:100%}
+  #mTable td.mattr{order:5;flex:1 1 100%}
+  #mTable td.mattr::before{content:attr(data-label);display:block;font-size:11.5px;color:var(--sub);margin-bottom:3px}
+  #mTable td.mattr input{width:100%}
+  #addForm>label.f{flex:1 1 calc(50% - 8px)}
+  #addForm>label.f input,#addForm>label.f select{width:100%!important}
+  #addForm>#aAdd{flex:1 1 100%}
+  .grid2{gap:16px}
+}
+@media print{
+  header,.noprint,#toast{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .card{border:0;padding:0}
+  .tw{overflow:visible;border:0}
+  th,td{border:1px solid #999}
+}
+</style>
+</head>
+<body class="locked">
+<header>
+  <div class="head-in">
+    <h1>Service Report <span class="ver" id="verTag"></span></h1>
+    <button class="sync" id="syncBadge" type="button" hidden></button>
+    <nav>
+      <button data-p="list" class="on">보고</button>
+      <button data-p="year">연간 분석</button>
+      <button data-p="set">설정</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ============ 1. 월별 리스트 ============ -->
+<section class="page on" id="p-list">
+  <div class="card">
+    <div class="bar">
+      <div class="month-nav">
+        <button class="btn sm noprint" id="mPrev" aria-label="이전 달">◀</button>
+        <input type="month" class="ym" id="ym" aria-label="집계 연월">
+        <button class="btn sm noprint" id="mNext" aria-label="다음 달">▶</button>
+      </div>
+      <span class="sp"></span>
+      <div class="savebox"><button class="btn pri noprint" id="saveBtn">저장</button><small id="saveState">기록 없음</small></div>
+    </div>
+    <details class="toolbox noprint" id="toolBox">
+      <summary id="toolSum">필터 · 도구</summary>
+      <div class="bar" id="filterBar">
+        <input type="search" id="fName" placeholder="이름 검색" style="width:140px">
+        <select id="fType" aria-label="구분 필터"></select>
+        <select id="fPart" aria-label="참여 필터">
+          <option value="">참여 전체</option><option value="Y">참여 Y</option><option value="N">참여 N</option>
+        </select>
+        <select id="fGroup" aria-label="소속 필터"></select>
+        <select id="lSortSel" class="m-only" aria-label="정렬">
+          <option value="name:1">이름순</option><option value="hours:-1">시간 많은 순</option><option value="hours:1">시간 적은 순</option>
+          <option value="study:-1">연구 많은 순</option><option value="type:1">구분순</option><option value="part:-1">참여 Y 먼저</option><option value="group:1">소속순</option>
+        </select>
+        <button class="btn sm" id="fReset">필터 해제</button>
+      </div>
+      <div class="bar tools">
+        <button class="btn" id="typeEditBtn" aria-pressed="false">구분 수정</button>
+        <button class="btn" id="partBtn" aria-expanded="false" aria-controls="partBar">참여 일괄 변경</button>
+        <button class="btn" id="copyListBtn" aria-expanded="false" aria-controls="copyBar">텍스트 복사</button>
+      </div>
+      <div class="bar subbar" id="partBar" hidden>
+        <span class="badge" id="partCount">체크 0명</span>
+        <span class="hint" style="margin:0">체크한 사람의 참여를</span>
+        <button class="btn pri sm" data-pset="Y">Y로 변경</button>
+        <button class="btn sm" data-pset="N">N으로 변경</button>
+        <span class="sp"></span>
+        <button class="btn sm" data-lall="1">전체 체크</button>
+        <button class="btn sm" data-lall="0">체크 해제</button>
+      </div>
+      <div class="bar subbar" id="copyBar" hidden>
+        <span class="badge" id="copyCount"></span>
+        <span id="copyCols"></span>
+        <label><input type="checkbox" id="copyHead"> 머리글(컬럼명)</label>
+        <label><input type="checkbox" id="copySum"> 합계 줄</label>
+        <button class="btn sm" data-lall="1">전체 체크</button>
+        <button class="btn sm" data-lall="0">체크 해제</button>
+        <span class="sp"></span>
+        <button class="btn pri sm" id="copyGo">복사</button>
+      </div>
+    </details>
+    <div class="tw">
+      <table id="listTable" class="sel-off">
+        <thead><tr>
+          <th class="noprint"><input type="checkbox" id="lSelAll" aria-label="보이는 사람 전체 선택"></th>
+          <th data-sort="name" data-label="이름" tabindex="0"></th><th data-sort="type" data-label="구분" tabindex="0"></th><th data-sort="part" data-label="참여" tabindex="0"></th><th data-sort="study" data-label="연구" tabindex="0"></th><th data-sort="hours" data-label="시간" tabindex="0"></th>
+          <th data-sort="note" data-label="비고" tabindex="0" style="width:30%"></th><th data-sort="noteHours" data-label="비고시간" tabindex="0"></th><th data-sort="group" data-label="소속" tabindex="0"></th>
+        </tr></thead>
+        <tbody id="listBody"></tbody>
+        <tfoot id="listFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ 2. 연간 분석 ============ -->
+<section class="page" id="p-year">
+  <details class="card" open>
+    <summary>연도 분석</summary>
+    <p class="hint">보고 탭에서 저장한 연월 · 이름 · 연구 · 시간 정보를 기준으로 집계합니다.</p>
+    <div class="bar noprint">
+      <label class="f">기준<select id="yMode"><option value="svc">봉사연도 (9월~8월)</option><option value="cal">달력연도 (1월~12월)</option></select></label>
+      <label class="f">연도<input type="number" id="yYear" style="width:90px"></label>
+      <label class="f">행<select id="yDim"><option value="name">이름</option><option value="group">소속</option><option value="type">구분</option><option value="gender">형제/자매</option></select></label>
+      <label class="f">값<select id="yVal"><option value="hours">시간</option><option value="study">연구</option><option value="part">참여</option><option value="noteHours">비고시간</option></select></label>
+      <label class="f">집계<select id="yAgg"><option value="sum">합계</option><option value="avg">평균</option></select></label>
+      <span class="sp"></span>
+      <button class="btn sm" data-share="csv" data-t="pivotTable">CSV 저장</button>
+      <button class="btn sm" data-share="copy" data-t="pivotTable">표 복사</button>
+      <button class="btn sm" onclick="window.print()">인쇄</button>
+    </div>
+    <p class="hint" id="pivotCap"></p>
+    <div class="tw"><table class="pivot" id="pivotTable"></table></div>
+  </details>
+
+  <details class="card" open>
+    <summary>개인 보고 분석</summary>
+    <p class="hint">위 기준 연도 안에서 한 사람의 월별 기록과 누적 시간을 봅니다. 입력되지 않은 달은 통계에 포함하지 않으며, RP는 연간 600시간 기준 남은 시간을 함께 보여 줍니다.</p>
+    <div class="bar noprint">
+      <select id="pSel" aria-label="이름 선택"></select>
+      <span class="sp"></span>
+      <button class="btn sm" id="pOptBtn" aria-expanded="false" aria-controls="pOptBar">공유 옵션 ▼</button>
+      <button class="btn sm" id="pShareTxt">텍스트 공유</button>
+      <button class="btn sm" id="pShareImg">이미지 공유</button>
+      <button class="btn sm" data-share="csv" data-t="personTable">CSV 저장</button>
+    </div>
+    <div class="noprint" id="pOptBar" hidden></div>
+    <div id="personBox"></div>
+  </details>
+
+  <details class="card noprint">
+    <summary>내보내기</summary>
+    <p class="hint">현재 연도 분석 표, 전체 인원의 월별 누적 시간, (이름을 선택했다면) 개인 보고 분석 표를 시트별로 나눠 서식이 들어간 Excel 파일로 저장합니다.</p>
+    <div class="bar" style="margin:0"><button class="btn" id="yExpBtn">Excel 내보내기</button></div>
+  </details>
+</section>
+
+<!-- ============ 설정 ============ -->
+<section class="page" id="p-set">
+  <div class="set-head">
+    <h2>설정</h2>
+    <button class="btn sm" id="relBtn">릴리즈 노트</button>
+  </div>
+
+  <details class="card" open>
+    <summary>계정 · 구글 시트</summary>
+    <div class="acct">
+      <div><span>로그인</span><b id="acctId">-</b></div>
+      <div><span>저장 상태</span><b id="acctSync">-</b></div>
+      <div><span>서버</span><b id="acctUrl">-</b></div>
+    </div>
+    <div class="bar">
+      <a class="btn" id="acctSheet" target="_blank" rel="noopener" hidden>구글 시트 열기</a>
+      <button class="btn" id="acctSyncBtn">지금 동기화</button>
+      <button class="btn" id="acctLink">다른 기기 연결 링크 복사</button>
+      <span class="sp"></span>
+      <button class="btn del" id="logoutBtn">로그아웃</button>
+    </div>
+    <form class="form" id="pwForm" autocomplete="off">
+      <label class="f">현재 비밀번호<input type="password" id="pwOld" autocomplete="current-password"></label>
+      <label class="f">새 비밀번호<input type="password" id="pwNew" autocomplete="new-password"></label>
+      <label class="f">새 비밀번호 확인<input type="password" id="pwNew2" autocomplete="new-password"></label>
+      <button class="btn" type="submit">비밀번호 변경</button>
+    </form>
+  </details>
+
+  <details class="card" open>
+    <summary>소속 · 개인 속성 항목</summary>
+    <div class="grid2">
+      <div>
+        <h3>소속</h3>
+        <p class="hint">이름 등록 시 선택할 소속 목록입니다.</p>
+        <div class="chips" id="groupChips"></div>
+        <div class="form"><input type="text" id="groupIn" placeholder="소속 이름"><button class="btn" id="groupAdd">추가</button></div>
+      </div>
+      <div>
+        <h3>개인 속성 항목</h3>
+        <p class="hint">형제/자매 · 소속 외에 개인별로 기록할 항목을 추가합니다. (예: 연락처, 침례일)</p>
+        <div class="chips" id="attrChips"></div>
+        <div class="form"><input type="text" id="attrIn" placeholder="항목 이름"><button class="btn" id="attrAdd">추가</button></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="card" open>
+    <summary>이름 등록</summary>
+    <p class="hint">기본 구분은 새 달의 리스트를 열 때 처음 채워지는 값이며, 달마다 리스트에서 바꿀 수 있습니다.</p>
+    <div class="form" id="addForm"></div>
+  </details>
+
+  <details class="card">
+    <summary>일괄 등록</summary>
+    <p class="hint" id="bulkHint"></p>
+    <textarea id="bulkIn" placeholder="홍길동, 형제, 1집단, RP&#10;김영희, 자매, 2집단, P"></textarea>
+    <div class="bar" style="margin:10px 0 0"><button class="btn pri" id="bulkBtn">일괄 등록</button></div>
+  </details>
+
+  <details class="card" open>
+    <summary>명단 <span class="badge" id="mCount"></span></summary>
+    <p class="hint">표에서 바로 고치면 즉시 저장됩니다. 머리글을 누르면 정렬되고, 여러 명을 체크하면 한 번에 바꿀 수 있습니다.</p>
+    <div class="bar" id="syncBar" style="background:var(--accent-soft);border-radius:8px;padding:8px 10px">
+      <button class="btn pri" id="syncBtn"></button>
+      <span class="hint" style="margin:0">명단의 이름 · 소속 · 형제/자매 · 기본 구분을 보고 탭의 현재 월로 보내고 저장합니다. 이미 입력한 참여 · 연구 · 시간 · 비고는 그대로 유지됩니다.</span>
+    </div>
+    <div class="bar" id="bulkBar">
+      <span class="badge" id="selCount">선택 0명</span>
+      <select id="mSortSel" class="m-only" aria-label="명단 정렬"><option value="name">이름순</option><option value="gender">형제/자매순</option><option value="group">소속순</option><option value="type">기본 구분순</option></select>
+      <select id="bkField" aria-label="변경할 항목"></select>
+      <span id="bkValBox"></span>
+      <button class="btn pri sm" id="bkApply">일괄 변경</button>
+      <button class="btn sm" id="bkAll">전체 선택</button>
+      <button class="btn sm" id="bkClear">선택 해제</button>
+    </div>
+    <div class="tw"><table id="mTable"></table></div>
+  </details>
+
+  <details class="card" open>
+    <summary>월별 보고 내보내기 / 불러오기</summary>
+    <p class="hint">대상 월을 선택한 뒤, 그 달의 보고를 서식이 들어간 Excel 파일로 내보내거나 샘플 양식(이름 · 구분 · 참여 · 연구 · 시간 · 비고 · 비고시간 · 소속)에 맞춘 xlsx 또는 CSV 파일을 그 달 기록으로 불러옵니다. 불러온 자료는 바로 저장되어 연간 분석에 반영되며, 여기서 내보낸 파일도 그대로 다시 불러올 수 있습니다.</p>
+    <div class="bar" style="margin:0;align-items:flex-end">
+      <label class="f">대상 월<input type="month" id="xYm"></label>
+      <button class="btn" id="xExpBtn">Excel 내보내기</button>
+      <button class="btn" id="xImpBtn">불러오기 (xlsx · csv)</button>
+      <button class="btn" id="xSampleBtn">샘플 다운로드</button>
+      <input type="file" id="xImpFile" accept=".xlsx,.csv" hidden>
+    </div>
+  </details>
+
+  <div class="card">
+    <h2>전체 백업 (내보내기 / 불러오기)</h2>
+    <p class="hint">명단 · 설정 · 모든 월별 기록을 파일 하나(JSON)로 백업하거나 다른 기기로 옮깁니다. 자료는 구글 시트에 저장되며, 이 파일은 따로 보관하는 백업용입니다.</p>
+    <div class="bar" style="margin:0">
+      <button class="btn" id="expBtn">내보내기</button>
+      <button class="btn" id="impBtn">불러오기</button>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="login" id="loginView">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="lg-head">
+      <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1f6f6b"/><path d="M18 44V30M30 44V22M42 44V34" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>
+      <h2>Service Report <span class="ver" id="lgVer"></span></h2>
+      <p id="lgSub">로그인하세요.</p>
+    </div>
+    <div id="lgUrlBox" hidden>
+      <label class="f">서버 주소 (Apps Script 웹 앱 URL)<input type="url" id="lgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    </div>
+    <div id="lgCred">
+      <p class="lg-note" id="lgSetupNote" hidden>사용할 ID와 비밀번호(6자 이상)를 만들어 주세요. 이 계정으로 모든 기기에서 로그인합니다.</p>
+      <label class="f">ID<input type="text" id="lgId" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <label class="f">비밀번호<input type="password" id="lgPw" autocomplete="current-password"></label>
+      <label class="f" id="lgPw2Box" hidden>비밀번호 확인<input type="password" id="lgPw2" autocomplete="new-password"></label>
+    </div>
+    <p class="lg-err" id="lgErr" role="alert"></p>
+    <button class="btn pri" id="lgBtn" type="submit">로그인</button>
+    <button class="lnk" id="lgUrlEdit" type="button">서버 주소 변경</button>
+  </form>
+</div>
+
+<dialog id="conflictDlg"><div class="dlg-in">
+  <h3>다른 기기에서 먼저 바뀐 자료가 있습니다</h3>
+  <p class="hint">이 기기의 최근 변경을 구글 시트에 저장하기 전에, 다른 기기(또는 시트 직접 수정)에서 바뀐 내용이 먼저 저장되었습니다. 어느 쪽 자료를 남길지 골라 주세요.</p>
+  <div class="cf-btns">
+    <button class="btn pri" id="cfServer" type="button">구글 시트 자료 불러오기<small>이 기기의 최근 변경은 취소</small></button>
+    <button class="btn" id="cfLocal" type="button">이 기기 자료로 덮어쓰기<small>다른 기기에서 바꾼 내용은 사라짐</small></button>
+  </div>
+  <div style="text-align:right;margin-top:10px"><button class="btn sm" id="cfBackup" type="button">이 기기 자료 백업 파일로 내려받기</button></div>
+</div></dialog>
+
+<dialog id="relDlg"><div class="dlg-in">
+  <h3>릴리즈 노트</h3>
+  <div id="relBody"></div>
+  <div style="text-align:right;margin-top:8px"><button class="btn" onclick="relDlg.close()">닫기</button></div>
+</div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const VERSION = 'v1.9';
+const RELEASES = [
+  { v:'v1.9', d:'2026-12-02', items:[
+    '[업데이트] 로그인 화면 추가 (ID/비밀번호, 처음 사용 시 계정 만들기, 5회 실패 시 10분 잠금, 30일 로그인 유지)',
+    '[업데이트] 저장소를 구글 스프레드시트로 변경 (Apps Script 서버) — 명단 · 보고 · 설정 시트에 자동 저장, 여러 기기에서 같은 자료 사용',
+    '[업데이트] 상단 저장 상태 표시, 오프라인일 때 이 기기에 보관 후 연결되면 자동 저장, 다른 기기와 동시 수정 시 충돌 확인',
+    '[업데이트] 설정 > 계정 · 구글 시트: 시트 열기, 지금 동기화, 다른 기기 연결 링크, 비밀번호 변경, 로그아웃'
+  ]},
+  { v:'v1.8', d:'2026-12-02', items:[
+    '[업데이트] 깃허브(GitHub Pages) 업로드용: 아이콘 · 홈 화면 추가 · 검색 노출 차단 설정, 첫 실행 시 기존 데이터 옮기기 안내'
+  ]},
+  { v:'v1.72', d:'2026-11-12', items:[
+    '[수정] 보고: 참여 일괄 변경 추가 (체크한 사람의 참여를 Y/N으로 한 번에 변경)',
+    '[수정] 보고: 상단에는 월 표시와 저장 버튼만 두고, 필터 · 구분 수정 · 참여 일괄 변경 · 텍스트 복사는 접기/펼치기 메뉴 박스로 이동'
+  ]},
+  { v:'v1.71', d:'2026-11-12', items:[
+    '[수정] 보고: 행 체크박스는 [텍스트 복사] 옵션을 열었을 때만 표시 (닫으면 선택 해제)'
+  ]},
+  { v:'v1.7', d:'2026-11-12', items:[
+    '[업데이트] 모바일 최적화: 보고 표 · 명단을 카드형으로 표시, 저장 버튼 하단 고정, 탭 전체 너비, 입력 시 화면 확대 방지, 숫자 키패드',
+    '[업데이트] 모바일 정렬 선택 상자(보고 · 명단), 명단 전체 선택 버튼 추가'
+  ]},
+  { v:'v1.6', d:'2026-11-12', items:[
+    '[업데이트] 보고: 행 체크박스는 텍스트 복사 대상과 연결되어 유지 (체크한 사람만 복사, 체크 없으면 보이는 전원)',
+    '[업데이트] 보고: 형제/자매 색상 안내 삭제, 저장 상태를 저장 일시로 바꿔 저장 버튼 아래로 이동, 이름 색상 톤 완화',
+    '[업데이트] 보고: 구분은 [구분 수정] 버튼을 눌렀을 때만 변경, 연구/시간 입력칸 올림/내림 버튼 삭제',
+    '[업데이트] 보고: 텍스트 복사 옵션에 머리글(컬럼명) 추가, 기본은 실 데이터만 복사(제목 줄 제외)',
+    '[업데이트] 월별 Excel 내보내기/불러오기를 설정으로 이동, 대상 월을 선택해 내보내고 불러오기',
+    '[업데이트] 연간 분석: 연간 피벗 → 연도 분석, 개인별 누적 → 개인 보고 분석, 각 박스와 내보내기 접기/펼치기',
+    '[업데이트] 연도 분석 · 개인 보고 분석: 입력되지 않은 달은 통계에서 제외, RP는 연간 목표 600시간 기준 남은 시간 표시',
+    '[업데이트] 설정: 명단 접기/펼치기'
+  ]},
+  { v:'v1.53', d:'2026-11-11', items:[
+    '[수정] 연간 분석: 개인별 누적 공유 시 포함 항목(요약 · 그래프 · 컬럼)과 보낼 달을 선택하는 공유 옵션 추가'
+  ]},
+  { v:'v1.52', d:'2026-11-11', items:[
+    '[수정] 저장하지 않은 입력이 있을 때 연간 분석으로 이동하면 저장 여부 확인',
+    '[수정] 연간 분석을 열 때 보고 탭에서 보던 달이 포함된 연도로 자동 맞춤',
+    '[수정] 제목 "시간 보고 툴" → "Service Report", 탭 이름 "월별 리스트" → "보고"',
+    '[수정] 보고 탭 하단에 RP 시간·연구 합계/평균 줄 추가 (Excel 내보내기 포함)'
+  ]},
+  { v:'v1.51', d:'2026-11-11', items:[
+    '[수정] 연간 분석: 피벗 · 개인별 누적 표의 모든 텍스트 가운데 정렬',
+    '[수정] 월별 리스트: 비고 입력창 좌측 정렬'
+  ]},
+  { v:'v1.5', d:'2026-11-11', items:[
+    '[업데이트] 설정: 이름 등록 · 일괄 등록 접기/펼치기',
+    '[업데이트] 설정: 명단 정보를 월별 리스트의 현재 월로 보내는(동기화) 버튼 추가 — 기본 구분 반영 후 저장, 입력한 참여·연구·시간·비고는 유지'
+  ]},
+  { v:'v1.4', d:'2026-11-11', items:[
+    '[업데이트] 설정: 명단 컬럼 정렬, 형제/자매 눌러서 선택, 남·여 표기를 형제·자매로 변경, 소속·속성 박스 통합 및 접기/펼치기',
+    '[검수] 설정 명단 변경의 실시간 반영 점검 — 기본 구분 변경이 미저장 달 리스트에 반영되지 않던 문제 수정, 다른 탭에서 바꾼 내용 자동 반영 추가',
+    '[업데이트] 월별 리스트: 형제/자매 이름 파스텔 색상 구분, Excel 내보내기(서식 포함), 양식 불러오기(xlsx·csv, 샘플 다운로드) 및 연간 분석 연동',
+    '[업데이트] 연간 분석: Excel 내보내기(서식 포함), 개인별 누적 이미지/텍스트 공유'
+  ]},
+  { v:'v1.3', d:'2026-11-11', items:[
+    '[업데이트] 월별 리스트: 행 체크·복사 항목(컬럼) 선택 후 복사',
+    '[업데이트] 월별 리스트: 표 가운데 정렬, 필터 접기/펼치기, 컬럼 머리글 클릭 오름/내림차순 정렬'
+  ]},
+  { v:'v1.2', d:'2026-11-11', items:[
+    '[업데이트] 설정: 명단에서 여러 명을 체크하고 성별·소속·기본 구분·개인 속성 값을 일괄 변경'
+  ]},
+  { v:'v1.1', d:'2026-11-11', items:[
+    '[업데이트] 월별 리스트: 리스트에 담긴 자료 텍스트 복사 (필터 적용된 행 기준, 합계 포함)'
+  ]},
+  { v:'v1.0', d:'2026-11-11', items:[
+    '[초안] 월별 리스트: 연월별 집계, 이름/구분/참여/연구/시간/비고/비고시간/소속, 필터, 합계·평균, 저장',
+    '연간 분석: 피벗(행·값·집계 선택), 봉사연도/달력연도 기준, CSV 저장·표 복사·인쇄, 개인별 누적',
+    '설정: 이름 등록, 일괄 등록, 소속·성별·개인 속성 항목, 내보내기/불러오기, 릴리즈 노트'
+  ]}
+];
+const KEY = 'timeReportTool.v1';
+const TYPES = ['P','RP','AP','SP'];
+const GL = { '남':'형제', '여':'자매' };           // 저장값(남/여) → 표시(형제/자매)
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const fmt = n => { n = +n || 0; return Number.isInteger(n) ? String(n) : n.toFixed(1); };
+const r1 = v => fmt(Math.round(v * 10) / 10);
+const uid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const parseGender = v => /^(남|형제|m)/i.test(v || '') ? '남' : /^(여|자매|f)/i.test(v || '') ? '여' : '';
+const gClass = m => m.gender === '남' ? ' gm' : m.gender === '여' ? ' gf' : '';
+
+/*XL-BEGIN*/
+/* ---------- xlsx 쓰기/읽기 (외부 라이브러리 없이) ---------- */
+const XL = (() => {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc = u => { let c = ~0; for (let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return (~c) >>> 0; };
+  const x = s => String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ux = s => s.replace(/&(lt|gt|quot|apos|amp|#x?[0-9a-fA-F]+);/g, (m, e) => e === 'lt' ? '<' : e === 'gt' ? '>' : e === 'quot' ? '"' : e === 'apos' ? "'" : e === 'amp' ? '&' : String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)));
+  const colName = i => { let s = ''; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
+  const ST = { title:1, head:2, c:3, l:4, total:6, nm:7, nf:8, n0:9 };
+  const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+
+  function zip(files){
+    const parts = [], cd = []; let off = 0;
+    for (const f of files){
+      const nm = enc.encode(f.name), c = crc(f.data), n = f.data.length;
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true);
+      h.setUint32(14, c, true); h.setUint32(18, n, true); h.setUint32(22, n, true); h.setUint16(26, nm.length, true);
+      parts.push(new Uint8Array(h.buffer), nm, f.data);
+      const d = new DataView(new ArrayBuffer(46));
+      d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x0800, true); d.setUint16(14, 0x21, true);
+      d.setUint32(16, c, true); d.setUint32(20, n, true); d.setUint32(24, n, true); d.setUint16(28, nm.length, true); d.setUint32(42, off, true);
+      cd.push(new Uint8Array(d.buffer), nm);
+      off += 30 + nm.length + n;
+    }
+    const cdSize = cd.reduce((a, p) => a + p.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+    const all = [...parts, ...cd, new Uint8Array(e.buffer)], out = new Uint8Array(off + cdSize + 22);
+    let p = 0; for (const a of all){ out.set(a, p); p += a.length; }
+    return out;
+  }
+  const STYLES = HEAD + `<styleSheet xmlns="${NS}">` +
+    '<fonts count="4"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font><font><b/><sz val="14"/><name val="맑은 고딕"/></font></fonts>' +
+    '<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+    ['FF1F6F6B','FFF0F3F0','FFEDF3F9','FFF9EFF3'].map(c => `<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`).join('') + '</fills>' +
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + ['left','right','top','bottom'].map(s => `<${s} style="thin"><color rgb="FFB8C0BA"/></${s}>`).join('') + '<diagonal/></border></borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10">' +
+    [[0,0,0,''],[3,0,0,'left'],[2,2,1,'center'],[0,0,1,'center'],[0,0,1,'left'],[0,0,1,'center'],[1,3,1,'center'],[1,4,1,'center'],[1,5,1,'center'],[1,0,1,'center']]
+      .map(([f, fi, b, al]) => `<xf numFmtId="0" fontId="${f}" fillId="${fi}" borderId="${b}" xfId="0" applyFont="1" applyFill="1" applyBorder="1"${al ? ` applyAlignment="1"><alignment horizontal="${al}" vertical="center"/></xf>` : '/>'}`).join('') +
+    '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+  function sheetXml(sh){
+    let o = HEAD + `<worksheet xmlns="${NS}">`;
+    if (sh.cols) o += '<cols>' + sh.cols.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+    o += '<sheetData>' + sh.rows.map((r, ri) => `<row r="${ri+1}">` + r.map((cell, ci) => {
+      let v = cell, s = 'c'; if (Array.isArray(cell)){ v = cell[0]; s = cell[1] || 'c'; }
+      const a = `r="${colName(ci)}${ri+1}" s="${ST[s]}"`;
+      if (v === '' || v == null) return `<c ${a}/>`;
+      if (typeof v === 'number' && isFinite(v)) return `<c ${a}><v>${v}</v></c>`;
+      return `<c ${a} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+    }).join('') + '</row>').join('') + '</sheetData>';
+    if (sh.merges && sh.merges.length) o += `<mergeCells count="${sh.merges.length}">` + sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('') + '</mergeCells>';
+    return o + '</worksheet>';
+  }
+  /* sheets: [{ name, cols:[폭], rows:[[값 | [값, 스타일]]], merges:['A1:H1'] }] → Uint8Array */
+  function write(sheets){
+    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/relationships';
+    const CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+    const files = [
+      { name:'[Content_Types].xml', text: HEAD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+        `<Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/>` +
+        sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${CT}worksheet+xml"/>`).join('') + '</Types>' },
+      { name:'_rels/.rels', text: HEAD + `<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+      { name:'xl/workbook.xml', text: HEAD + `<workbook xmlns="${NS}" xmlns:r="${R}"><sheets>` + sheets.map((s, i) => `<sheet name="${x(String(s.name).replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('') + '</sheets></workbook>' },
+      { name:'xl/_rels/workbook.xml.rels', text: HEAD + `<Relationships xmlns="${P}">` + sheets.map((_, i) => `<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>` },
+      { name:'xl/styles.xml', text: STYLES },
+      ...sheets.map((s, i) => ({ name:`xl/worksheets/sheet${i+1}.xml`, text: sheetXml(s) }))
+    ];
+    return zip(files.map(f => ({ name:f.name, data:enc.encode(f.text) })));
+  }
+  /* 첫 번째 시트를 2차원 배열로 읽기 */
+  async function read(buf){
+    const u = new Uint8Array(buf), dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    let e = u.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('not zip');
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const ent = {};
+    for (let i = 0; i < n; i++){
+      const method = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      ent[dec.decode(u.subarray(p + 46, p + 46 + nl))] = { method, cs, lo };
+      p += 46 + nl + el + cl;
+    }
+    const get = async name => {
+      const f = ent[name]; if (!f) return null;
+      const st = f.lo + 30 + dv.getUint16(f.lo + 26, true) + dv.getUint16(f.lo + 28, true), raw = u.slice(st, st + f.cs);
+      if (f.method === 0) return dec.decode(raw);
+      if (typeof DecompressionStream === 'undefined') throw new Error('no inflate');
+      return dec.decode(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    };
+    const names = Object.keys(ent).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
+    if (!names.length) throw new Error('no sheet');
+    const text = s => { let t = ''; s.replace(/<rPh[\s\S]*?<\/rPh>/g, '').replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, (m, v) => { t += v; return ''; }); return ux(t); };
+    const ss = [], sst = await get('xl/sharedStrings.xml');
+    if (sst) sst.replace(/<si>([\s\S]*?)<\/si>|<si\/>/g, (m, v) => { ss.push(v ? text(v) : ''); return ''; });
+    const xml = await get(names[0]), rows = [];
+    xml.replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, (m, attr, inner) => {
+      const ref = /\br="([A-Z]+)(\d+)"/.exec(attr); if (!ref || inner == null) return '';
+      const t = (/\bt="(\w+)"/.exec(attr) || [])[1], vm = /<v>([\s\S]*?)<\/v>/.exec(inner);
+      let v = '';
+      if (t === 'inlineStr') v = text(inner);
+      else if (vm){ v = t === 's' ? (ss[+vm[1]] ?? '') : (t === 'str' || t === 'e') ? ux(vm[1]) : t === 'b' ? (vm[1] === '1') : Number(vm[1]); }
+      let ci = 0; for (const ch of ref[1]) ci = ci * 26 + ch.charCodeAt(0) - 64;
+      const ri = +ref[2] - 1; (rows[ri] = rows[ri] || [])[ci - 1] = v; return '';
+    });
+    for (let i = 0; i < rows.length; i++){ const r = rows[i] || []; rows[i] = Array.from(r, v => v ?? ''); }
+    return rows;
+  }
+  return { write, read };
+})();
+function parseCsv(t){
+  const rows = []; let row = [], cur = '', q = false;
+  t = t.replace(/^﻿/, '');
+  for (let i = 0; i < t.length; i++){
+    const c = t[i];
+    if (q){ if (c === '"'){ if (t[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',' || c === '\t'){ row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && t[i+1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+/* 연월 값(문자·숫자·엑셀 날짜)을 yyyy-mm으로 */
+function normYm(v){
+  if (typeof v === 'number'){
+    if (v >= 190001 && v <= 299912 && v % 100 >= 1 && v % 100 <= 12) return Math.floor(v / 100) + '-' + String(v % 100).padStart(2, '0');
+    if (v > 20000 && v < 80000){ const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(v) * 86400000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); }
+    return '';
+  }
+  const s = String(v ?? '').trim();
+  if (/^\d{5}$/.test(s)) return normYm(+s);
+  const m = /^(\d{4})\s*[-.\/년]?\s*(\d{1,2})(?!\d)/.exec(s);
+  return m && +m[2] >= 1 && +m[2] <= 12 ? m[1] + '-' + String(+m[2]).padStart(2, '0') : '';
+}
+/*XL-END*/
+
+/* ---------- 저장소 ---------- */
+function norm(d){ d = d || {}; return { members:d.members||[], groups:d.groups||[], attrDefs:d.attrDefs||[], reports:d.reports||{}, savedAt:d.savedAt||{} }; }
+function load(){ try{ return norm(JSON.parse(localStorage.getItem(KEY))); }catch(e){ return norm(); } }
+let db = load();
+const memberById = id => db.members.find(m => m.id === id);
+const byName = (a, b) => a.name.localeCompare(b.name, 'ko');
+
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 2600); }
+function download(name, data, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function stamp(){ const d = new Date(); return String(d.getFullYear()).slice(2) + pad(d.getMonth()+1) + pad(d.getDate()); }
+function copyText(txt, msg){
+  const done = () => toast(msg);
+  const fb = () => {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) { toast('복사에 실패했습니다.'); }
+    ta.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, fb); else fb();
+}
+
+/* ---------- 탭 ---------- */
+function renderActive(){
+  const p = document.querySelector('section.page.on').id;
+  if (p === 'p-list') renderList(); else if (p === 'p-year') renderYear(); else renderSettings();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  if (b.dataset.p === 'year'){
+    if (dirty && confirm('보고 탭에 저장하지 않은 입력이 있습니다.\n저장하지 않은 자료는 연간 분석에 나오지 않습니다. 저장하고 이동할까요?')) $('#saveBtn').click();
+    const [y, m] = ym.split('-').map(Number);
+    $('#yYear').value = $('#yMode').value === 'svc' && m >= 9 ? y + 1 : y;
+  }
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + b.dataset.p));
+  renderActive();
+});
+/* 다른 탭/창에서 바뀐 내용 반영 */
+window.addEventListener('storage', e => {
+  if (e.key === AUTH_KEY){ auth = ls.get(AUTH_KEY, null); if (!auth) showLogin(); return; }
+  if (e.key === SYNC_KEY){ sync = Object.assign({ rev:'0', pending:false, at:'' }, ls.get(SYNC_KEY, {})); return; }
+  if (e.key !== KEY) return;
+  db = load();
+  if (!dirty) work = JSON.parse(JSON.stringify(db.reports[ym] || {}));
+  setDirty(dirty); renderActive();
+});
+
+/* ================= 1. 월별 리스트 ================= */
+const now = new Date();
+let ym = now.getFullYear() + '-' + pad(now.getMonth()+1);
+let work = {}, dirty = false;
+const COLS = [['name','이름'],['type','구분'],['part','참여'],['study','연구'],['hours','시간'],['note','비고'],['noteHours','비고시간'],['group','소속']];
+const NUM = ['study','hours','noteHours'];
+let sortKey = 'name', sortDir = 1, lsel = new Set(), typeEdit = false;
+
+function openMonth(v){
+  ym = v; $('#ym').value = v; $('#xYm').value = v;
+  work = JSON.parse(JSON.stringify(db.reports[ym] || {}));
+  setDirty(false); renderList();
+}
+/* 아직 손대지 않은(자동 생성) 기록의 구분은 설정의 기본 구분을 계속 따라간다 */
+function rec(id){
+  const m = memberById(id);
+  if (!work[id]) work[id] = { type:(m && m.type) || 'P', part:'N', study:0, hours:0, note:'', noteHours:0, _auto:true };
+  else if (work[id]._auto && m) work[id].type = m.type || 'P';
+  return work[id];
+}
+const cleanRec = r => ({ type:r.type, part:r.part, study:+r.study||0, hours:+r.hours||0, note:r.note||'', noteHours:+r.noteHours||0 });
+function fmtAt(iso){ const d = new Date(iso); return isNaN(d) ? '' : `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function setDirty(v){
+  dirty = v; const s = $('#saveState'), at = db.savedAt[ym];
+  s.textContent = v ? '저장 안 됨' : db.reports[ym] ? (at ? fmtAt(at) : '저장됨') : '기록 없음';
+  s.title = v ? '' : db.reports[ym] && at ? '마지막 저장 일시' : '';
+  s.classList.toggle('dirty', v);
+}
+const isEntered = r => !!r && (r.part === 'Y' || +r.hours > 0 || +r.study > 0 || +r.noteHours > 0 || !!String(r.note || '').trim());
+function fillFilters(){
+  const t = $('#fType').value, g = $('#fGroup').value;
+  $('#fType').innerHTML = '<option value="">구분 전체</option>' + TYPES.map(x => `<option>${x}</option>`).join('');
+  $('#fGroup').innerHTML = '<option value="">소속 전체</option>' + db.groups.map(x => `<option>${esc(x)}</option>`).join('') + '<option value="__none">소속 없음</option>';
+  $('#fType').value = t; $('#fGroup').value = g;
+  if ($('#fGroup').selectedIndex < 0) $('#fGroup').value = '';
+}
+function sortVal(m, k){
+  const r = rec(m.id);
+  if (k === 'name') return m.name;
+  if (k === 'group') return m.group || '';
+  if (k === 'type') return TYPES.indexOf(r.type);
+  if (k === 'part') return r.part === 'Y' ? 1 : 0;
+  if (k === 'note') return r.note || '';
+  return +r[k] || 0;
+}
+function visible(){
+  const q = $('#fName').value.trim(), t = $('#fType').value, p = $('#fPart').value, g = $('#fGroup').value;
+  return db.members.filter(m => {
+    const r = rec(m.id);
+    if (q && !m.name.includes(q)) return false;
+    if (t && r.type !== t) return false;
+    if (p && r.part !== p) return false;
+    if (g === '__none' ? !!m.group : (g && m.group !== g)) return false;
+    return true;
+  }).sort((a,b) => {
+    const x = sortVal(a, sortKey), y = sortVal(b, sortKey);
+    const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'ko');
+    return c ? c * sortDir : byName(a, b);
+  });
+}
+function updateHead(){
+  const sv = sortKey + ':' + sortDir, ss = $('#lSortSel');
+  if ([...ss.options].some(o => o.value === sv)) ss.value = sv;
+  document.querySelectorAll('#listTable th[data-sort]').forEach(th => {
+    const on = th.dataset.sort === sortKey;
+    th.textContent = th.dataset.label + (on ? (sortDir > 0 ? ' ▲' : ' ▼') : '');
+    th.setAttribute('aria-sort', on ? (sortDir > 0 ? 'ascending' : 'descending') : 'none');
+  });
+  const n = ['fName','fType','fPart','fGroup'].filter(id => $('#'+id).value).length;
+  $('#toolSum').textContent = '필터 · 도구' + (n ? ` · 필터 ${n}개 적용 중` : '') + (typeEdit ? ' · 구분 수정 중' : '');
+}
+function copyRows(){ const v = db.members.length ? visible() : []; const p = v.filter(m => lsel.has(m.id)); return p.length ? p : v; }
+function updateCopyCount(){
+  const v = db.members.length ? visible() : [], n = v.filter(m => lsel.has(m.id)).length;
+  $('#copyCount').textContent = n ? `체크한 ${n}명` : `보이는 ${v.length}명 전체`;
+  $('#partCount').textContent = `체크 ${n}명`;
+  $('#lSelAll').checked = v.length > 0 && n === v.length;
+}
+function sortBy(k){ if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; } renderList(); }
+$('#lSortSel').onchange = e => { const [k, d] = e.target.value.split(':'); sortKey = k; sortDir = +d; renderList(); };
+$('#listTable').tHead.addEventListener('click', e => { const th = e.target.closest('th[data-sort]'); if (th) sortBy(th.dataset.sort); });
+$('#listTable').tHead.addEventListener('keydown', e => { const th = e.target.closest('th[data-sort]'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th.dataset.sort); } });
+$('#lSelAll').onchange = e => { visible().forEach(m => e.target.checked ? lsel.add(m.id) : lsel.delete(m.id)); renderList(); };
+$('#typeEditBtn').onclick = () => {
+  typeEdit = !typeEdit; const b = $('#typeEditBtn');
+  b.textContent = typeEdit ? '구분 수정 완료' : '구분 수정'; b.classList.toggle('pri', typeEdit); b.setAttribute('aria-pressed', typeEdit);
+  renderList();
+};
+function updSelVis(){
+  const on = !$('#copyBar').hidden || !$('#partBar').hidden;
+  $('#listTable').classList.toggle('sel-off', !on);
+  if (!on && lsel.size){ lsel.clear(); renderList(); }
+}
+$('#partBtn').onclick = () => {
+  const bar = $('#partBar'); bar.hidden = !bar.hidden;
+  $('#partBtn').setAttribute('aria-expanded', !bar.hidden); $('#partBtn').classList.toggle('pri', !bar.hidden);
+  updSelVis();
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-lall]');
+  if (a){ visible().forEach(m => a.dataset.lall === '1' ? lsel.add(m.id) : lsel.delete(m.id)); return renderList(); }
+  const b = e.target.closest('[data-pset]'); if (!b) return;
+  const ms = visible().filter(m => lsel.has(m.id));
+  if (!ms.length) return toast('먼저 바꿀 사람을 체크하세요.');
+  ms.forEach(m => rec(m.id).part = b.dataset.pset);
+  setDirty(true); renderList();
+  toast(`${ms.length}명의 참여를 ${b.dataset.pset}(으)로 바꿨습니다. 저장을 눌러야 반영됩니다.`);
+});
+
+function renderList(){
+  fillFilters(); updateHead();
+  const body = $('#listBody');
+  if (!db.members.length){
+    body.innerHTML = '<tr><td colspan="9" class="empty">등록된 이름이 없습니다. 설정 탭에서 명단을 등록하거나 월별 보고 불러오기를 이용하세요. 다른 기기나 이전 파일에서 쓰던 데이터는 설정 › 전체 백업에서 불러올 수 있습니다.</td></tr>';
+    $('#listFoot').innerHTML = ''; updateCopyCount(); return;
+  }
+  const rows = visible();
+  body.innerHTML = rows.length ? rows.map(m => { const r = rec(m.id); return `
+    <tr data-id="${m.id}">
+      <td class="noprint"><input type="checkbox" data-lsel${lsel.has(m.id) ? ' checked' : ''} aria-label="${esc(m.name)} 선택"></td>
+      <td><span class="nm${gClass(m)}"${m.gender ? ` title="${GL[m.gender]}"` : ''}>${esc(m.name)}</span></td>
+      <td>${typeEdit ? `<select data-f="type" aria-label="구분">${TYPES.map(x => `<option${x===r.type?' selected':''}>${x}</option>`).join('')}</select>` : `<span class="tv">${esc(r.type)}</span>`}</td>
+      <td><button class="yn${r.part==='Y'?' y':''}" data-f="part" aria-label="참여">${r.part}</button></td>
+      <td class="num"><input type="number" min="0" step="1" inputmode="numeric" data-f="study" value="${r.study||''}" aria-label="연구"></td>
+      <td class="num"><input type="number" min="0" step="any" inputmode="decimal" data-f="hours" value="${r.hours||''}" aria-label="시간"></td>
+      <td><input type="text" class="note" data-f="note" value="${esc(r.note)}" aria-label="비고"></td>
+      <td class="num"><input type="number" min="0" step="any" inputmode="decimal" data-f="noteHours" value="${r.noteHours||''}" aria-label="비고시간"></td>
+      <td>${esc(m.group||'')}</td>
+    </tr>`; }).join('') : '<tr><td colspan="9" class="empty">필터 조건에 맞는 사람이 없습니다.</td></tr>';
+  renderFoot(); updateCopyCount();
+}
+function totals(ids){
+  let y = 0, st = 0, h = 0, nh = 0;
+  ids.forEach(id => { const r = rec(id); if (r.part==='Y') y++; st += +r.study||0; h += +r.hours||0; nh += +r.noteHours||0; });
+  return { n:ids.length, y, st, h, nh, av: v => y ? r1(v / y) : '-' };
+}
+const rpIds = ids => ids.filter(id => rec(id).type === 'RP');
+function renderFoot(){
+  const ids = [...$('#listBody').querySelectorAll('tr[data-id]')].map(tr => tr.dataset.id);
+  if (!ids.length){ $('#listFoot').innerHTML = ''; return; }
+  const t = totals(ids), rp = totals(rpIds(ids));
+  $('#listFoot').innerHTML = `
+    <tr><td class="noprint"></td><td>합계 · ${t.n}명</td><td></td><td>Y ${t.y}</td><td class="num">${fmt(t.st)}</td><td class="num">${fmt(t.h)}</td><td></td><td class="num">${fmt(t.nh)}</td><td></td></tr>
+    <tr><td class="noprint"></td><td>평균 (참여 Y 기준)</td><td></td><td>${Math.round(t.y/t.n*100)}%</td><td class="num">${t.av(t.st)}</td><td class="num">${t.av(t.h)}</td><td></td><td class="num">${t.av(t.nh)}</td><td></td></tr>
+    <tr class="rp"><td class="noprint"></td><td>RP 합계 · ${rp.n}명</td><td></td><td>Y ${rp.y}</td><td class="num">${fmt(rp.st)}</td><td class="num">${fmt(rp.h)}</td><td></td><td></td><td></td></tr>
+    <tr class="rp"><td class="noprint"></td><td>RP 평균 (참여 Y 기준)</td><td></td><td>${rp.n ? Math.round(rp.y/rp.n*100) + '%' : '-'}</td><td class="num">${rp.av(rp.st)}</td><td class="num">${rp.av(rp.h)}</td><td></td><td></td><td></td></tr>`;
+}
+$('#listBody').addEventListener('input', e => {
+  const el = e.target, tr = el.closest('tr[data-id]'); if (!tr || !el.dataset.f) return;
+  const r = rec(tr.dataset.id), f = el.dataset.f;
+  if (f === 'note') r.note = el.value;
+  else if (f === 'type'){ r.type = el.value; delete r._auto; }
+  else {
+    r[f] = Math.max(0, +el.value || 0);
+    if (f === 'hours' && r.hours > 0 && r.part !== 'Y'){ r.part = 'Y'; const b = tr.querySelector('.yn'); b.textContent = 'Y'; b.classList.add('y'); }
+  }
+  setDirty(true); renderFoot();
+});
+$('#listBody').addEventListener('click', e => {
+  const b = e.target.closest('.yn'); if (!b) return;
+  const r = rec(b.closest('tr').dataset.id);
+  r.part = r.part === 'Y' ? 'N' : 'Y';
+  b.textContent = r.part; b.classList.toggle('y', r.part === 'Y');
+  setDirty(true); renderFoot();
+});
+$('#listBody').addEventListener('change', e => {
+  const el = e.target; if (!el.hasAttribute('data-lsel')) return;
+  const id = el.closest('tr').dataset.id; if (el.checked) lsel.add(id); else lsel.delete(id);
+  updateCopyCount();
+});
+['fName','fType','fPart','fGroup'].forEach(id => $('#'+id).addEventListener('input', renderList));
+$('#fReset').onclick = () => { ['fName','fType','fPart','fGroup'].forEach(id => $('#'+id).value = ''); renderList(); };
+function changeMonth(v){
+  if (!v || v === ym) { $('#ym').value = ym; return; }
+  if (dirty && !confirm('저장하지 않은 변경이 있습니다. 저장하지 않고 이동할까요?')) { $('#ym').value = ym; return; }
+  openMonth(v);
+}
+function shiftMonth(d){ const [y,m] = ym.split('-').map(Number); const dt = new Date(y, m-1+d, 1); changeMonth(dt.getFullYear() + '-' + pad(dt.getMonth()+1)); }
+$('#ym').onchange = e => changeMonth(e.target.value);
+$('#mPrev').onclick = () => shiftMonth(-1);
+$('#mNext').onclick = () => shiftMonth(1);
+$('#saveBtn').onclick = () => {
+  if (!db.members.length) return toast('저장할 명단이 없습니다.');
+  const out = {}; db.members.forEach(m => { const r = rec(m.id); delete r._auto; out[m.id] = cleanRec(r); });
+  db.reports[ym] = out; db.savedAt[ym] = new Date().toISOString();
+  if (persist()) { setDirty(false); toast(ym + ' 저장했습니다. 연간 분석에 반영됩니다.'); }
+};
+
+/* 텍스트 복사 */
+const COPY_KEY = 'timeReportTool.copyCols';
+let copyCols; try { copyCols = JSON.parse(localStorage.getItem(COPY_KEY)); } catch(e) {}
+if (!Array.isArray(copyCols)) copyCols = COLS.map(c => c[0]);
+const COPY_OPT = 'timeReportTool.copyOpt';
+try { const o = JSON.parse(localStorage.getItem(COPY_OPT)) || {}; $('#copyHead').checked = !!o.head; $('#copySum').checked = !!o.sum; } catch(e) {}
+['copyHead','copySum'].forEach(id => $('#'+id).addEventListener('change', () => { try { localStorage.setItem(COPY_OPT, JSON.stringify({ head:$('#copyHead').checked, sum:$('#copySum').checked })); } catch(e) {} }));
+$('#copyListBtn').onclick = () => {
+  const bar = $('#copyBar'); bar.hidden = !bar.hidden;
+  $('#copyListBtn').setAttribute('aria-expanded', !bar.hidden); $('#copyListBtn').classList.toggle('pri', !bar.hidden);
+  updSelVis();
+  if (!bar.hidden) $('#copyCols').innerHTML = COLS.map(c => `<label><input type="checkbox" data-col="${c[0]}"${copyCols.includes(c[0]) ? ' checked' : ''}> ${c[1]}</label>`).join('');
+};
+$('#copyCols').addEventListener('change', () => {
+  copyCols = [...$('#copyCols').querySelectorAll('[data-col]:checked')].map(c => c.dataset.col);
+  try { localStorage.setItem(COPY_KEY, JSON.stringify(copyCols)); } catch(e) {}
+});
+$('#copyGo').onclick = () => {
+  const cols = COLS.filter(c => copyCols.includes(c[0]));
+  if (!cols.length) return toast('복사할 항목을 하나 이상 체크하세요.');
+  const rows = copyRows();
+  if (!rows.length) return toast('복사할 자료가 없습니다.');
+  const t = totals(rows.map(m => m.id)), sum = { study:t.st, hours:t.h, noteHours:t.nh };
+  const lines = $('#copyHead').checked ? [cols.map(c => c[1]).join('\t')] : [];
+  rows.forEach(m => { const r = rec(m.id);
+    lines.push(cols.map(([k]) => k === 'name' ? m.name : k === 'group' ? (m.group || '') : k === 'note' ? (r.note || '').replace(/[\t\r\n]+/g, ' ') : NUM.includes(k) ? fmt(r[k]) : r[k]).join('\t'));
+  });
+  if ($('#copySum').checked){
+    if (cols[0][0] === 'name') lines.push(cols.map(([k]) => k === 'name' ? '합계 ' + t.n + '명' : k === 'part' ? 'Y ' + t.y : NUM.includes(k) ? fmt(sum[k]) : '').join('\t'));
+    else lines.push(['합계 ' + t.n + '명'].concat(cols.filter(([k]) => k === 'part' || NUM.includes(k)).map(([k, l]) => k === 'part' ? '참여 Y ' + t.y : l + ' ' + fmt(sum[k]))).join(' · '));
+  }
+  copyText(lines.join('\n'), rows.length + '명 자료를 복사했습니다.');
+};
+window.addEventListener('beforeunload', e => { if (dirty || (auth && sync.pending)) { e.preventDefault(); e.returnValue = ''; } });
+
+/* Excel 내보내기 / 불러오기 */
+const gStyle = m => m.gender === '남' ? 'nm' : m.gender === '여' ? 'nf' : 'n0';
+function sumRecs(rs){ let y = 0, st = 0, h = 0, nh = 0; rs.forEach(r => { if (r.part === 'Y') y++; st += +r.study||0; h += +r.hours||0; nh += +r.noteHours||0; }); return { n:rs.length, y, st, h, nh }; }
+$('#xExpBtn').onclick = () => {
+  const m = $('#xYm').value; if (!m) return toast('대상 월을 선택하세요.');
+  const rep = db.reports[m], cur = m === ym;
+  if (!rep && !(cur && dirty)) return toast(ymLabel(m) + '에 저장된 보고가 없습니다.');
+  const list = [...db.members].sort(byName).map(mem => [mem, cur ? rec(mem.id) : rep[mem.id]]).filter(x => x[1]);
+  if (!list.length) return toast('내보낼 자료가 없습니다.');
+  const rows = [[[m + ' Service Report', 'title']], COLS.map(c => [c[1], 'head'])];
+  list.forEach(([mem, r]) => rows.push([[mem.name, gStyle(mem)], r.type, r.part, +r.study||0, +r.hours||0, [r.note || '', 'l'], +r.noteHours||0, mem.group || '']));
+  const t = sumRecs(list.map(x => x[1])), avn = v => t.y ? Math.round(v / t.y * 10) / 10 : '-';
+  rows.push([`합계 · ${t.n}명`, '', 'Y ' + t.y, t.st, t.h, '', t.nh, ''].map(v => [v, 'total']));
+  rows.push(['평균 (참여 Y 기준)', '', Math.round(t.y / t.n * 100) + '%', avn(t.st), avn(t.h), '', avn(t.nh), ''].map(v => [v, 'total']));
+  const rp = sumRecs(list.map(x => x[1]).filter(r => r.type === 'RP')), rav = v => rp.y ? Math.round(v / rp.y * 10) / 10 : '-';
+  rows.push([`RP 합계 · ${rp.n}명`, '', 'Y ' + rp.y, rp.st, rp.h, '', '', ''].map(v => [v, 'total']));
+  rows.push(['RP 평균 (참여 Y 기준)', '', rp.n ? Math.round(rp.y / rp.n * 100) + '%' : '-', rav(rp.st), rav(rp.h), '', '', ''].map(v => [v, 'total']));
+  download(`ServiceReport_${m}_${stamp()}.xlsx`, XL.write([{ name:m, cols:[20,8,8,8,8,38,10,14], rows, merges:['A1:H1'] }]), XLSX_TYPE);
+  if (cur && dirty) toast('보고 탭에서 저장하지 않은 입력도 포함해 내보냈습니다.');
+};
+$('#xSampleBtn').onclick = () => {
+  const head = COLS.map(c => [c[1], 'head']);
+  const rows = [head,
+    [['홍길동(예시)', 'n0'], 'RP', 'Y', 2, 50, ['예시 줄입니다. 지우고 입력하세요.', 'l'], 0, '1집단'],
+    [['김영희(예시)', 'n0'], 'P', 'Y', 1, 12, ['구분: P/RP/AP/SP · 참여: Y/N (비우면 시간이 있을 때 Y)', 'l'], 3, '2집단']];
+  download('ServiceReport_불러오기_샘플.xlsx', XL.write([{ name:'불러오기 양식', cols:[16,8,8,8,8,48,10,14], rows }]), XLSX_TYPE);
+};
+$('#xImpBtn').onclick = () => { if (!$('#xYm').value) return toast('대상 월을 선택하세요.'); $('#xImpFile').click(); };
+$('#xImpFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const buf = await f.arrayBuffer(); let rows;
+    if (/\.csv$/i.test(f.name)){
+      let txt; try { txt = new TextDecoder('utf-8', { fatal:true }).decode(buf); } catch(err) { txt = new TextDecoder('euc-kr').decode(buf); }
+      rows = parseCsv(txt);
+    } else rows = await XL.read(buf);
+    applyImport(rows);
+  } catch(err) {
+    toast(err && err.message === 'no inflate' ? '이 브라우저에서는 xlsx를 읽을 수 없습니다. CSV로 저장해 올려 주세요.' : '파일을 읽지 못했습니다. 샘플 양식(xlsx) 또는 CSV인지 확인하세요.');
+  }
+};
+function applyImport(rows){
+  const str = v => String(v ?? '').trim();
+  const hi = rows.findIndex(r => r && r.some(c => str(c) === '이름'));
+  if (hi < 0) return toast("'이름' 머리글이 있는 줄을 찾지 못했습니다. 샘플 양식을 확인하세요.");
+  const H = {}; rows[hi].forEach((c, i) => { const k = str(c).replace(/\s/g, ''); if (k && !(k in H)) H[k] = i; });
+  const target = $('#xYm').value || ym;
+  const get = (r, k) => H[k] == null ? '' : (r[H[k]] ?? '');
+  const num = v => Math.max(0, parseFloat(String(v).replace(/,/g, '')) || 0);
+  const items = [];
+  for (let i = hi + 1; i < rows.length; i++){
+    const r = rows[i]; if (!r) continue;
+    const name = str(get(r, '이름')); if (!name || /^(RP\s*)?(합계|평균)/.test(name)) continue;
+    const m = target;
+    const hours = num(get(r, '시간')), p = str(get(r, '참여')).toUpperCase();
+    items.push({ ym:m, name, type:str(get(r, '구분')).toUpperCase(), part: p === 'Y' ? 'Y' : p === 'N' ? 'N' : (hours > 0 ? 'Y' : 'N'),
+      study:num(get(r, '연구')), hours, note:str(get(r, '비고')), noteHours:num(get(r, '비고시간')), group:str(get(r, '소속')) });
+  }
+  if (!items.length) return toast('불러올 자료가 없습니다.');
+  const months = [...new Set(items.map(i => i.ym))].sort();
+  const newNames = [...new Set(items.filter(i => !db.members.some(m => m.name === i.name)).map(i => i.name))];
+  if (!confirm(`${ymLabel(target)} 보고로 ${items.length}건을 불러옵니다.` +
+    (newNames.length ? `\n명단에 없는 ${newNames.length}명은 새로 등록됩니다: ${newNames.slice(0, 5).join(', ')}${newNames.length > 5 ? ' 외' : ''}` : '') +
+        '\n이 달에 이미 있는 같은 사람의 기록은 파일 내용으로 바뀝니다. 계속할까요?')) return;
+  items.forEach(it => {
+    const cands = db.members.filter(m => m.name === it.name);
+    let mem = cands.find(m => it.group && m.group === it.group) || cands[0];
+    if (!mem){ mem = { id:uid(), name:it.name, gender:'', group:addGroup(it.group), type:TYPES.includes(it.type) ? it.type : 'P', attrs:{} }; db.members.push(mem); }
+    const r = cleanRec({ ...it, type:TYPES.includes(it.type) ? it.type : (mem.type || 'P') });
+    (db.reports[it.ym] = db.reports[it.ym] || {})[mem.id] = r;
+    if (it.ym === ym) work[mem.id] = { ...r };
+  });
+  db.savedAt[target] = new Date().toISOString();
+  persist(); setDirty(dirty); renderActive();
+  toast(`${ymLabel(target)} 보고로 ${items.length}건을 불러와 저장했습니다. 연간 분석에 반영됩니다.`);
+}
+
+/* ================= 2. 연간 분석 ================= */
+const VAL_LABEL = { hours:'시간', study:'연구', part:'참여', noteHours:'비고시간' };
+function yearMonths(){
+  const y = +$('#yYear').value || now.getFullYear(), a = [];
+  if ($('#yMode').value === 'cal') for (let i=1;i<=12;i++) a.push(y + '-' + pad(i));
+  else { for (let i=9;i<=12;i++) a.push((y-1) + '-' + pad(i)); for (let i=1;i<=8;i++) a.push(y + '-' + pad(i)); }
+  return a;
+}
+function periodLabel(){
+  const ms = yearMonths(), y = +$('#yYear').value || now.getFullYear();
+  return ($('#yMode').value === 'cal' ? y + '년' : y + ' 봉사연도') + ` (${ms[0].replace('-','.')}~${ms[11].replace('-','.')})`;
+}
+function renderYear(){
+  const ms = yearMonths(), dim = $('#yDim').value, val = $('#yVal').value, agg = $('#yAgg').value;
+  const rows = new Map();
+  const newCells = () => ms.map(() => ({ s:0, c:0, n:0 }));
+  ms.forEach((m, i) => {
+    const rep = db.reports[m]; if (!rep) return;
+    for (const id in rep){
+      const mem = memberById(id); if (!mem) continue;
+      const r = rep[id]; if (!isEntered(r)) continue;
+      let key, label;
+      if (dim === 'name'){ key = id; label = mem.name; }
+      else if (dim === 'group'){ label = mem.group || '소속 없음'; key = label; }
+      else if (dim === 'type'){ label = r.type || 'P'; key = label; }
+      else { label = GL[mem.gender] || '미지정'; key = label; }
+      if (!rows.has(key)) rows.set(key, { key, label, cells:newCells() });
+      const c = rows.get(key).cells[i];
+      c.n++;
+      if (val === 'part'){ c.s += r.part === 'Y' ? 1 : 0; c.c++; }
+      else { c.s += +r[val] || 0; if (r.part === 'Y') c.c++; }
+    }
+  });
+  const list = [...rows.values()].sort((a,b) => dim === 'type' ? TYPES.indexOf(a.label) - TYPES.indexOf(b.label) : a.label.localeCompare(b.label,'ko'));
+  const show = c => {
+    if (!c.n) return '';
+    if (agg === 'sum') return fmt(c.s);
+    if (!c.c) return '-';
+    return val === 'part' ? Math.round(c.s / c.c * 100) + '%' : r1(c.s / c.c);
+  };
+  const tail = cells => {
+    const t = cells.reduce((a,c) => ({ s:a.s+c.s, c:a.c+c.c, n:a.n+c.n, m:a.m+(c.n?1:0) }), { s:0, c:0, n:0, m:0 });
+    if (agg === 'sum') return `<td class="tot">${t.n ? fmt(t.s) : ''}</td><td class="tot">${t.m ? r1(t.s / t.m) : ''}</td>`;
+    return `<td class="tot">${show(t)}</td>`;
+  };
+  const head = `<thead><tr><th>${$('#yDim').selectedOptions[0].text}</th>${ms.map(m => `<th>${+m.slice(5)}월</th>`).join('')}${agg === 'sum' ? '<th>합계</th><th>월평균</th>' : '<th>평균</th>'}</tr></thead>`;
+  const t = $('#pivotTable');
+  if (!list.length){
+    t.innerHTML = head + `<tbody><tr><td colspan="${ms.length + 3}" class="empty" style="text-align:center;position:static">이 기간에 저장된 월별 기록이 없습니다.</td></tr></tbody>`;
+  } else {
+    const body = list.map(r => `<tr><td>${dim === 'name' ? `<a data-pid="${r.key}">${esc(r.label)}</a>` : esc(r.label)}</td>${r.cells.map(c => `<td>${show(c)}</td>`).join('')}${tail(r.cells)}</tr>`).join('');
+    const totCells = ms.map((_, i) => list.reduce((a,r) => ({ s:a.s+r.cells[i].s, c:a.c+r.cells[i].c, n:a.n+r.cells[i].n }), { s:0, c:0, n:0 }));
+    t.innerHTML = head + `<tbody>${body}</tbody><tfoot><tr><td>전체</td>${totCells.map(c => `<td>${show(c)}</td>`).join('')}${tail(totCells)}</tr></tfoot>`;
+  }
+  t.dataset.empty = list.length ? '' : '1';
+  $('#pivotCap').textContent = `${periodLabel()} · ${VAL_LABEL[val]} ${agg === 'sum' ? '합계' : '평균'}` +
+    (agg === 'avg' ? (val === 'part' ? ' (기록된 인원 중 참여 Y 비율)' : ' (참여 Y인 기록 기준)') : (val === 'part' ? ' (참여 Y 횟수)' : ''));
+  const cur = $('#pSel').value;
+  $('#pSel').innerHTML = '<option value="">이름 선택</option>' + [...db.members].sort(byName).map(m => `<option value="${m.id}">${esc(m.name)}${m.group ? ' · ' + esc(m.group) : ''}</option>`).join('');
+  $('#pSel').value = cur; if ($('#pSel').selectedIndex < 0) $('#pSel').value = '';
+  renderPerson();
+}
+const RP_GOAL = 600;
+function personData(id){
+  const mem = memberById(id); if (!mem) return null;
+  const d = { mem, sumH:0, sumS:0, sumN:0, yCnt:0, nRec:0, max:0 }; let cum = 0;
+  d.data = yearMonths().map(m => {
+    const r0 = db.reports[m] && db.reports[m][id], r = isEntered(r0) ? r0 : null;
+    if (r){ d.nRec++; if (r.part === 'Y') d.yCnt++; d.sumH += +r.hours||0; d.sumS += +r.study||0; d.sumN += +r.noteHours||0; d.max = Math.max(d.max, +r.hours||0); cum += +r.hours||0; }
+    return { m, r, cum };
+  });
+  d.stats = [[fmt(d.sumH), '누적 시간'], [d.yCnt ? r1(d.sumH / d.yCnt) : '-', '월평균 시간 (참여 월)'], [d.yCnt ? r1(d.sumS / d.yCnt) : '-', '월평균 연구 (참여 월)'], [`${d.yCnt} / ${d.nRec}`, '참여 개월 / 기록 개월'], [fmt(d.sumN), '비고시간 합계']];
+  d.isRP = mem.type === 'RP' || d.data.some(x => x.r && x.r.type === 'RP');
+  if (d.isRP) d.goal = [d.sumH >= RP_GOAL ? '달성' : r1(RP_GOAL - d.sumH), `남은 시간 (RP 목표 ${RP_GOAL})`, 'goal'];
+  if (d.goal) d.stats.push(d.goal);
+  return d;
+}
+function renderPerson(){
+  renderPOpt();
+  const box = $('#personBox'), d = personData($('#pSel').value);
+  if (!d){ box.innerHTML = '<div class="empty">이름을 선택하거나, 연도 분석 표(행: 이름)에서 이름을 누르세요.</div>'; return; }
+  box.innerHTML = `
+    <div class="stats">${d.stats.map(s => `<div class="stat${s[2] ? ' ' + s[2] : ''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+    <div class="chart" aria-hidden="true">${d.data.map(x => { const h = x.r ? (+x.r.hours||0) : 0; return `<div class="col"><span class="v">${h ? fmt(h) : ''}</span><div class="b${h ? '' : ' off'}" style="height:${d.max ? Math.max(1, h / d.max * 82) : 1}%"></div></div>`; }).join('')}</div>
+    <div class="chart-x" aria-hidden="true">${d.data.map(x => `<span>${+x.m.slice(5)}월</span>`).join('')}</div>
+    <div class="tw"><table id="personTable">
+      <thead><tr><th>${esc(d.mem.name)}</th><th>구분</th><th>참여</th><th class="num">연구</th><th class="num">시간</th><th class="num">누적시간</th><th class="num">비고시간</th><th>비고</th></tr></thead>
+      <tbody>${d.data.map(x => { const r = x.r; return `<tr><td>${x.m}</td><td>${r ? esc(r.type) : ''}</td><td>${r ? r.part : ''}</td><td class="num">${r ? fmt(r.study) : ''}</td><td class="num">${r ? fmt(r.hours) : ''}</td><td class="num">${r ? fmt(x.cum) : ''}</td><td class="num">${r ? fmt(r.noteHours) : ''}</td><td>${r ? esc(r.note) : ''}</td></tr>`; }).join('')}</tbody>
+      <tfoot><tr><td>합계</td><td></td><td>Y ${d.yCnt}</td><td class="num">${fmt(d.sumS)}</td><td class="num">${fmt(d.sumH)}</td><td class="num">${fmt(d.sumH)}</td><td class="num">${fmt(d.sumN)}</td><td></td></tr></tfoot>
+    </table></div>`;
+}
+['yMode','yYear','yDim','yVal','yAgg'].forEach(id => $('#'+id).addEventListener('input', renderYear));
+$('#pSel').onchange = renderPerson;
+$('#pivotTable').addEventListener('click', e => { const a = e.target.closest('a[data-pid]'); if (!a) return; $('#pSel').value = a.dataset.pid; renderPerson(); $('#personBox').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
+
+/* 공유: CSV / 표 복사 */
+function matrix(t){ return [...t.rows].map(r => [...r.cells].map(c => c.innerText.trim())); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-share]'); if (!b) return;
+  const t = document.getElementById(b.dataset.t); if (!t) return toast('먼저 이름을 선택하세요.');
+  const mx = matrix(t);
+  if (b.dataset.share === 'csv'){
+    const csv = mx.map(r => r.map(v => /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v).join(',')).join('\r\n');
+    const label = b.dataset.t === 'pivotTable' ? '연간분석' : '개인누적_' + (memberById($('#pSel').value) || {}).name;
+    download(`ServiceReport_${label}_${$('#yYear').value}_${stamp()}.csv`, '﻿' + csv, 'text/csv;charset=utf-8');
+  } else copyText(mx.map(r => r.join('\t')).join('\n'), '표를 복사했습니다. 엑셀이나 메신저에 붙여넣으세요.');
+});
+
+/* 개인별 누적: 텍스트 / 이미지 공유 */
+/* 개인별 누적: 공유 옵션 (항목 · 달 선택) */
+const PS_KEY = 'timeReportTool.pshare';
+const PF = [['type','구분',70],['part','참여',70],['study','연구',80],['hours','시간',80],['cum','누적시간',100],['noteHours','비고시간',90],['note','비고',220]];
+let pOpt; try { pOpt = JSON.parse(localStorage.getItem(PS_KEY)); } catch(e) {}
+if (!pOpt || !Array.isArray(pOpt.f) || !Array.isArray(pOpt.months)) pOpt = { sum:true, chart:true, f:['study','hours','cum','noteHours','note'], months:[0,1,2,3,4,5,6,7,8,9,10,11] };
+const savePOpt = () => { try { localStorage.setItem(PS_KEY, JSON.stringify(pOpt)); } catch(e) {} };
+function renderPOpt(){
+  const bar = $('#pOptBar'); if (bar.hidden) return;
+  const d = personData($('#pSel').value), ms = yearMonths();
+  const ck = (attr, on, label, extra) => `<label${extra || ''}><input type="checkbox" ${attr}${on ? ' checked' : ''}> ${label}</label>`;
+  bar.innerHTML = `
+    <div class="optrow"><b>포함 항목</b>${ck('data-po="sum"', pOpt.sum, '요약')}${ck('data-po="chart"', pOpt.chart, '그래프 (이미지)')}
+      ${PF.map(([k, l]) => ck(`data-pf="${k}"`, pOpt.f.includes(k), l)).join('')}</div>
+    <div class="optrow"><b>보낼 달</b>${ms.map((m, i) => { const has = d && d.data[i].r;
+      return ck(`data-pm="${i}"`, pOpt.months.includes(i), +m.slice(5) + '월', has ? '' : ' class="nodata" title="기록 없음"'); }).join('')}
+      <span class="sp"></span><button class="btn sm" data-pmq="all">전체</button><button class="btn sm" data-pmq="rec">기록 있는 달</button><button class="btn sm" data-pmq="none">해제</button></div>`;
+}
+$('#pOptBtn').onclick = () => {
+  const bar = $('#pOptBar'); bar.hidden = !bar.hidden;
+  $('#pOptBtn').setAttribute('aria-expanded', !bar.hidden);
+  $('#pOptBtn').textContent = '공유 옵션 ' + (bar.hidden ? '▼' : '▲');
+  renderPOpt();
+};
+$('#pOptBar').addEventListener('change', () => {
+  const q = s => [...$('#pOptBar').querySelectorAll(s)];
+  pOpt.sum = $('#pOptBar [data-po=sum]').checked; pOpt.chart = $('#pOptBar [data-po=chart]').checked;
+  pOpt.f = q('[data-pf]:checked').map(c => c.dataset.pf);
+  pOpt.months = q('[data-pm]:checked').map(c => +c.dataset.pm);
+  savePOpt();
+});
+$('#pOptBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-pmq]'); if (!b) return;
+  const d = personData($('#pSel').value);
+  pOpt.months = b.dataset.pmq === 'all' ? [0,1,2,3,4,5,6,7,8,9,10,11] : b.dataset.pmq === 'none' ? [] : (d ? d.data.map((x, i) => x.r ? i : -1).filter(i => i >= 0) : []);
+  savePOpt(); renderPOpt();
+});
+function shareSel(){
+  const d = personData($('#pSel').value); if (!d){ toast('먼저 이름을 선택하세요.'); return null; }
+  const sel = d.data.filter((x, i) => pOpt.months.includes(i));
+  if (!sel.length){ toast('공유 옵션에서 보낼 달을 하나 이상 선택하세요.'); return null; }
+  let h = 0, s = 0, nn = 0, y = 0, r = 0;
+  sel.forEach(x => { if (!x.r) return; r++; if (x.r.part === 'Y') y++; h += +x.r.hours||0; s += +x.r.study||0; nn += +x.r.noteHours||0; });
+  const all = sel.length === 12;
+  const st = { h, s, nn, y, r, all, stats:[[fmt(h), all ? '누적 시간' : '선택 기간 시간'], [y ? r1(h / y) : '-', '월평균 시간 (참여 월)'], [y ? r1(s / y) : '-', '월평균 연구 (참여 월)'], [`${y} / ${r}`, '참여 개월 / 기록 개월'], [fmt(nn), '비고시간 합계']] };
+  if (d.goal) st.stats.push(d.goal);
+  const period = periodLabel() + (all ? '' : ` · 선택 ${sel.length}개월`);
+  return { d, sel, st, period };
+}
+const fieldVal = (x, k) => k === 'cum' ? fmt(x.cum) : k === 'type' ? x.r.type : k === 'part' ? x.r.part : k === 'note' ? (x.r.note || '') : fmt(x.r[k]);
+$('#pShareTxt').onclick = () => {
+  const o = shareSel(); if (!o) return;
+  const { d, sel, st } = o, lines = [`${d.mem.name} · ${o.period}`];
+  if (pOpt.sum) lines.push(`${st.stats[0][1]} ${st.stats[0][0]} · 월평균 ${st.stats[1][0]} · 참여 ${st.y}/${st.r}개월` + (d.goal ? ` · 남은 시간 ${d.goal[0]} (목표 ${RP_GOAL})` : ''));
+  lines.push('');
+  const fs = PF.filter(([k]) => pOpt.f.includes(k) && k !== 'note');
+  let n = 0;
+  sel.forEach(x => { if (!x.r) return; n++;
+    const note = pOpt.f.includes('note') && x.r.note ? ` (${x.r.note})` : '';
+    lines.push(x.m + (fs.length ? '  ' + fs.map(([k, l]) => l + ' ' + fieldVal(x, k)).join(' · ') : '') + note);
+  });
+  if (!n) lines.push('선택한 달에 저장된 기록이 없습니다.');
+  const txt = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.share({ text:txt }).catch(() => copyText(txt, '텍스트를 복사했습니다.'));
+  else copyText(txt, '텍스트를 복사했습니다. 메신저에 붙여넣으세요.');
+};
+function personCanvas(o){
+  const { d, sel, st } = o;
+  const W = 900, M = 28, rowH = 30, mh = 120, F = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  let y0 = 88; const statsY = y0; if (pOpt.sum) y0 += 84;
+  const chartTop = y0; if (pOpt.chart) y0 += mh + 60;
+  const tableY = y0, H = tableY + rowH * (sel.length + 2) + 44;
+  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+  const c = cv.getContext('2d'); c.scale(2, 2);
+  const text = (t, x, y, font, color, align) => { c.font = font + ' ' + F; c.fillStyle = color; c.textAlign = align || 'left'; c.fillText(t, x, y); };
+  const fitW = (t, w) => { c.font = '12px ' + F; return fit(t, w); };
+  const fit = (t, w) => { t = String(t); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.textBaseline = 'middle';
+  const gx = d.mem.gender ? 16 : 0;
+  if (d.mem.gender){ c.fillStyle = d.mem.gender === '남' ? '#c9d9ea' : '#ebcfd9'; c.fillRect(M, 24, 6, 44); }
+  text(d.mem.name, M + gx, 36, 'bold 24px', '#1d2623');
+  text(o.period + (d.mem.group ? ' · ' + d.mem.group : ''), M + gx, 62, '13px', '#66716c');
+  if (pOpt.sum){
+    const k = st.stats.length, bw = (W - M * 2 - 8 * (k - 1)) / k;
+    st.stats.forEach((s, i) => { const x = M + i * (bw + 8);
+      if (s[2]){ c.fillStyle = '#e3f0ee'; c.fillRect(x, statsY, bw, 64); }
+      c.strokeStyle = '#dfe3de'; c.lineWidth = 1; c.strokeRect(x + .5, statsY + .5, bw, 64);
+      text(s[0], x + 12, statsY + 24, 'bold 20px', s[2] ? '#1f6f6b' : '#1d2623'); text(fitW(s[1], bw - 20), x + 12, statsY + 50, '12px', '#66716c'); });
+  }
+  if (pOpt.chart){
+    const base = chartTop + 20 + mh, cw = (W - M * 2) / sel.length, max = Math.max(0, ...sel.map(x => x.r ? +x.r.hours||0 : 0));
+    c.strokeStyle = '#dfe3de'; c.beginPath(); c.moveTo(M, base + .5); c.lineTo(W - M, base + .5); c.stroke();
+    sel.forEach((x, i) => { const h = x.r ? (+x.r.hours||0) : 0, bh = max ? h / max * mh : 0, cx = M + cw * i + cw / 2;
+      if (h){ c.fillStyle = '#1f6f6b'; c.fillRect(cx - 14, base - bh, 28, bh); text(fmt(h), cx, base - bh - 10, '11px', '#66716c', 'center'); }
+      text(+x.m.slice(5) + '월', cx, base + 16, '11px', '#66716c', 'center'); });
+  }
+  let cols = [['m', '연월', 100], ...PF.filter(([k]) => pOpt.f.includes(k))];
+  const avail = W - M * 2, fixed = cols.filter(x => x[0] !== 'note').reduce((a, x) => a + x[2], 0);
+  cols = cols.map(x => [x[0], x[1], x[0] === 'note' ? Math.max(160, avail - fixed) : (pOpt.f.includes('note') ? x[2] : x[2] * avail / fixed)]);
+  const drawRow = (vals, y, bg, bold) => {
+    if (bg){ c.fillStyle = bg; c.fillRect(M, y, avail, rowH); }
+    let x = M; vals.forEach((v, i) => { const [k, , w] = cols[i]; c.font = (bold ? 'bold ' : '') + '13px ' + F; c.fillStyle = '#1d2623';
+      if (k === 'note' && !bold){ c.textAlign = 'left'; c.fillText(fit(v, w - 16), x + 8, y + rowH / 2); } else { c.textAlign = 'center'; c.fillText(fit(v, w - 8), x + w / 2, y + rowH / 2); }
+      x += w; });
+    c.strokeStyle = '#dfe3de'; c.beginPath(); c.moveTo(M, y + rowH + .5); c.lineTo(W - M, y + rowH + .5); c.stroke();
+  };
+  drawRow(cols.map(x => x[1]), tableY, '#f0f3f0', true);
+  sel.forEach((x, i) => drawRow(cols.map(([k]) => k === 'm' ? x.m : x.r ? fieldVal(x, k) : ''), tableY + rowH * (i + 1)));
+  const tot = { m:'합계', part:'Y ' + st.y, study:fmt(st.s), hours:fmt(st.h), noteHours:fmt(st.nn) };
+  drawRow(cols.map(([k]) => tot[k] || ''), tableY + rowH * (sel.length + 1), '#f7f9f7', true);
+  text('Service Report ' + VERSION, W - M, H - 18, '11px', '#9aa39e', 'right');
+  return cv;
+}
+$('#pShareImg').onclick = () => {
+  const o = shareSel(); if (!o) return;
+  personCanvas(o).toBlob(blob => {
+    if (!blob) return toast('이미지를 만들지 못했습니다.');
+    const name = `ServiceReport_개인누적_${o.d.mem.name}_${stamp()}.png`, file = new File([blob], name, { type:'image/png' });
+    const save = () => { download(name, blob); toast('이미지를 저장했습니다.'); };
+    if (navigator.canShare && navigator.canShare({ files:[file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.share({ files:[file], title:o.d.mem.name }).catch(save);
+    else save();
+  }, 'image/png');
+};
+/* 연간 분석 Excel */
+$('#yExpBtn').onclick = () => {
+  const pt = $('#pivotTable'), ms = yearMonths();
+  if (pt.dataset.empty) return toast('이 기간에 내보낼 기록이 없습니다.');
+  const cell = v => /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v;
+  const styled = (mx, title) => [[[title, 'title']], mx[0].map(v => [v, 'head']),
+    ...mx.slice(1, -1).map(r => r.map((v, i) => [cell(v), i === 0 ? 'n0' : 'c'])), mx[mx.length - 1].map(v => [cell(v), 'total'])];
+  const pmx = matrix(pt), sheets = [{ name:'연도 분석', cols:[18, ...pmx[0].slice(1).map(() => 8)], rows:styled(pmx, '연도 분석 · ' + $('#pivotCap').textContent) }];
+  const cum = [[['개인별 누적 시간 · ' + periodLabel(), 'title']], ['이름', '소속', ...ms.map(m => +m.slice(5) + '월'), '합계'].map(v => [v, 'head'])];
+  [...db.members].sort(byName).forEach(m => { let c = 0, any = false;
+    const cells = ms.map(k => { const r = db.reports[k] && db.reports[k][m.id]; if (!isEntered(r)) return ''; any = true; c += +r.hours||0; return c; });
+    if (any) cum.push([[m.name, gStyle(m)], m.group || '', ...cells, [c, 'total']]); });
+  sheets.push({ name:'개인별 누적 시간', cols:[18, 12, ...ms.map(() => 8), 10], rows:cum });
+  const p = $('#personTable'), mem = memberById($('#pSel').value);
+  if (p && mem){ const mx = matrix(p), rows = styled(mx, `${mem.name} · ${periodLabel()}`);
+    rows.forEach((r, i) => { if (i > 1 && r[7]) r[7][1] = i === rows.length - 1 ? 'total' : 'l'; });
+    sheets.push({ name:mem.name, cols:[12,8,8,8,8,10,10,38], rows }); }
+  download(`ServiceReport_연간분석_${$('#yYear').value}_${stamp()}.xlsx`, XL.write(sheets), XLSX_TYPE);
+};
+
+/* ================= 설정 ================= */
+let sel = new Set(), mSortKey = 'name', mSortDir = 1;
+function groupOptions(s){ return '<option value="">소속 없음</option>' + db.groups.map(g => `<option${g === s ? ' selected' : ''}>${esc(g)}</option>`).join(''); }
+function typeOptions(s){ return TYPES.map(t => `<option${t === (s||'P') ? ' selected' : ''}>${t}</option>`).join(''); }
+function genderSeg(v, id){ v = v || '';
+  return `<span class="seg" role="group" aria-label="형제/자매" data-g="${v}"${id ? ` id="${id}"` : ''}>` + ['남','여'].map(g => `<button type="button" data-gv="${g}" aria-pressed="${g === v}"${g === v ? ' class="on"' : ''}>${GL[g]}</button>`).join('') + '</span>'; }
+function mSortVal(m, k){
+  if (k === 'name') return m.name;
+  if (k === 'gender') return m.gender === '남' ? 0 : m.gender === '여' ? 1 : 2;
+  if (k === 'group') return m.group || '';
+  if (k === 'type') return TYPES.indexOf(m.type || 'P');
+  return (m.attrs || {})[k.slice(5)] || '';
+}
+function renderSettings(){
+  $('#groupChips').innerHTML = db.groups.map((g,i) => `<span class="chip">${esc(g)}<button data-gdel="${i}" aria-label="${esc(g)} 삭제">×</button></span>`).join('') || '<span class="hint" style="margin:0">등록된 소속이 없습니다.</span>';
+  $('#attrChips').innerHTML = db.attrDefs.map((a,i) => `<span class="chip">${esc(a.name)}<button data-adel="${i}" aria-label="${esc(a.name)} 삭제">×</button></span>`).join('') || '<span class="hint" style="margin:0">추가된 항목이 없습니다.</span>';
+  $('#addForm').innerHTML = `
+    <label class="f">이름<input type="text" id="aName" style="width:130px"></label>
+    <span class="f" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub)">형제/자매${genderSeg('', 'aGender')}</span>
+    <label class="f">소속<select id="aGroup">${groupOptions('')}</select></label>
+    <label class="f">기본 구분<select id="aType">${typeOptions('P')}</select></label>
+    ${db.attrDefs.map(a => `<label class="f">${esc(a.name)}<input type="text" data-attr="${a.id}" style="width:120px"></label>`).join('')}
+    <button class="btn pri" id="aAdd">등록</button>`;
+  $('#bulkHint').textContent = '한 줄에 한 명씩, 쉼표 또는 탭으로 구분합니다 (엑셀에서 복사해 붙여넣기 가능). 순서: 이름, 형제/자매, 소속, 구분(P/RP/AP/SP)' +
+    (db.attrDefs.length ? ', ' + db.attrDefs.map(a => a.name).join(', ') : '') + ' — 이름만 적어도 됩니다. 새 소속은 자동으로 추가됩니다.';
+  $('#mCount').textContent = db.members.length + '명';
+  $('#syncBtn').textContent = ymLabel(ym) + ' 보고로 보내기';
+  if (mSortKey.startsWith('attr:') && !db.attrDefs.some(a => 'attr:' + a.id === mSortKey)) { mSortKey = 'name'; mSortDir = 1; }
+  const ms = [...db.members].sort((a,b) => {
+    const x = mSortVal(a, mSortKey), y = mSortVal(b, mSortKey);
+    const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'ko');
+    return c ? c * mSortDir : byName(a, b);
+  });
+  const th = (k, l) => { const on = k === mSortKey; return `<th data-msort="${k}" tabindex="0" aria-sort="${on ? (mSortDir > 0 ? 'ascending' : 'descending') : 'none'}">${esc(l)}${on ? (mSortDir > 0 ? ' ▲' : ' ▼') : ''}</th>`; };
+  $('#mTable').innerHTML = `<thead><tr><th><input type="checkbox" id="selAll" aria-label="전체 선택"></th>${th('name','이름')}${th('gender','형제/자매')}${th('group','소속')}${th('type','기본 구분')}${db.attrDefs.map(a => th('attr:' + a.id, a.name)).join('')}<th></th></tr></thead><tbody>` +
+    (ms.length ? ms.map(m => `<tr data-id="${m.id}">
+      <td><input type="checkbox" data-sel${sel.has(m.id) ? ' checked' : ''} aria-label="${esc(m.name)} 선택"></td>
+      <td><input type="text" data-k="name" value="${esc(m.name)}" aria-label="이름"></td>
+      <td>${genderSeg(m.gender)}</td>
+      <td><select data-k="group" aria-label="소속">${groupOptions(m.group)}</select></td>
+      <td><select data-k="type" aria-label="기본 구분">${typeOptions(m.type)}</select></td>
+      ${db.attrDefs.map(a => `<td class="mattr" data-label="${esc(a.name)}"><input type="text" data-ak="${a.id}" value="${esc((m.attrs||{})[a.id])}" aria-label="${esc(a.name)}"></td>`).join('')}
+      <td class="mdel"><button class="btn sm del" data-mdel="${m.id}">삭제</button></td></tr>`).join('')
+    : `<tr><td colspan="${6 + db.attrDefs.length}" class="empty">등록된 이름이 없습니다.</td></tr>`) + '</tbody>';
+  sel = new Set([...sel].filter(id => memberById(id)));
+  const bf = $('#bkField').value;
+  $('#bkField').innerHTML = '<option value="gender">형제/자매</option><option value="group">소속</option><option value="type">기본 구분</option>' + db.attrDefs.map(a => `<option value="attr:${a.id}">${esc(a.name)}</option>`).join('');
+  $('#bkField').value = bf; if ($('#bkField').selectedIndex < 0) $('#bkField').value = 'gender';
+  if (['name','gender','group','type'].includes(mSortKey)) $('#mSortSel').value = mSortKey;
+  renderBkVal(); updateSel();
+}
+function ymLabel(v){ const [y, m] = v.split('-'); return `${y}년 ${+m}월`; }
+$('#syncBtn').onclick = () => {
+  if (!db.members.length) return toast('보낼 명단이 없습니다.');
+  const label = ymLabel(ym), n = db.members.length;
+  const manual = db.members.filter(m => { const r = work[m.id]; return r && !r._auto && r.type !== (m.type || 'P'); }).length;
+  const isNew = !db.reports[ym];
+  if (!confirm(`명단 ${n}명의 정보를 ${label} 보고로 보내고 저장합니다.` +
+    '\n· 이름 · 소속 · 형제/자매 · 기본 구분이 반영됩니다.' +
+    (isNew ? `\n· ${label}은(는) 아직 저장된 기록이 없어 새로 만들어집니다.` : '\n· 이미 입력한 참여 · 연구 · 시간 · 비고는 그대로 유지됩니다.') +
+    (manual ? `\n· 리스트에서 구분을 따로 바꾼 ${manual}명도 기본 구분으로 바뀝니다.` : '') +
+    (dirty ? '\n· 리스트에서 저장하지 않은 입력도 함께 저장됩니다.' : ''))) return;
+  const out = {};
+  db.members.forEach(m => { const r = rec(m.id); r.type = m.type || 'P'; delete r._auto; out[m.id] = cleanRec(r); });
+  db.reports[ym] = out; db.savedAt[ym] = new Date().toISOString();
+  if (persist()) { setDirty(false); toast(`${label} 보고에 ${n}명을 보내고 저장했습니다.`); }
+};
+function renderBkVal(){
+  const f = $('#bkField').value;
+  $('#bkValBox').innerHTML =
+    f === 'gender' ? '<select id="bkVal" aria-label="바꿀 값"><option value="">미지정</option><option value="남">형제</option><option value="여">자매</option></select>' :
+    f === 'group' ? `<select id="bkVal" aria-label="바꿀 값">${groupOptions('')}</select>` :
+    f === 'type' ? `<select id="bkVal" aria-label="바꿀 값">${typeOptions('P')}</select>` :
+    '<input type="text" id="bkVal" placeholder="값 (비우면 지움)" aria-label="바꿀 값" style="width:150px">';
+}
+function updateSel(){
+  $('#selCount').textContent = '선택 ' + sel.size + '명';
+  const all = $('#selAll'); if (all) all.checked = db.members.length > 0 && sel.size === db.members.length;
+}
+function mSortBy(k){ if (mSortKey === k) mSortDir = -mSortDir; else { mSortKey = k; mSortDir = 1; } renderSettings(); }
+$('#bkField').onchange = renderBkVal;
+$('#bkAll').onclick = () => { sel = new Set(db.members.map(m => m.id)); $('#mTable').querySelectorAll('[data-sel]').forEach(c => c.checked = true); updateSel(); };
+$('#mSortSel').onchange = e => { mSortKey = e.target.value; mSortDir = 1; renderSettings(); };
+$('#bkClear').onclick = () => { sel = new Set(); $('#mTable').querySelectorAll('[data-sel]').forEach(c => c.checked = false); updateSel(); };
+$('#bkApply').onclick = () => {
+  if (!sel.size) return toast('먼저 명단에서 바꿀 사람을 체크하세요.');
+  const f = $('#bkField').value, v = $('#bkVal').value.trim(), label = $('#bkField').selectedOptions[0].text;
+  const shown = f === 'gender' ? (GL[v] || '미지정') : v || (f === 'group' ? '소속 없음' : '(빈 값)');
+  if (!confirm(`선택한 ${sel.size}명의 ${label}을(를) "${shown}"(으)로 변경할까요?`)) return;
+  sel.forEach(id => { const m = memberById(id); if (!m) return;
+    if (f.startsWith('attr:')){ m.attrs = m.attrs || {}; if (v) m.attrs[f.slice(5)] = v; else delete m.attrs[f.slice(5)]; }
+    else m[f] = v;
+  });
+  const n = sel.size; persist(); renderSettings(); toast(`${n}명의 ${label}을(를) 변경했습니다.`);
+};
+function addGroup(name){ name = (name||'').trim(); if (name && !db.groups.includes(name)) db.groups.push(name); return name; }
+$('#groupAdd').onclick = () => { const v = $('#groupIn').value.trim(); if (!v) return; if (db.groups.includes(v)) return toast('이미 있는 소속입니다.'); addGroup(v); $('#groupIn').value = ''; persist(); renderSettings(); };
+$('#attrAdd').onclick = () => { const v = $('#attrIn').value.trim(); if (!v) return; if (['이름','성별','형제/자매','소속','구분'].includes(v) || db.attrDefs.some(a => a.name === v)) return toast('이미 있는 항목입니다.'); db.attrDefs.push({ id:uid(), name:v }); $('#attrIn').value = ''; persist(); renderSettings(); };
+['groupIn','attrIn'].forEach(id => $('#'+id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#' + id.replace('In','Add')).click(); }));
+$('#p-set').addEventListener('click', e => {
+  const t = e.target, gb = t.closest('.seg button'), sh = t.closest('th[data-msort]');
+  if (gb){
+    const seg = gb.parentElement, v = seg.dataset.g === gb.dataset.gv ? '' : gb.dataset.gv;
+    seg.dataset.g = v;
+    seg.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.gv === v); b.setAttribute('aria-pressed', b.dataset.gv === v); });
+    const tr = seg.closest('tr[data-id]'), m = tr && memberById(tr.dataset.id);
+    if (m){ m.gender = v; persist(); }
+  } else if (sh) mSortBy(sh.dataset.msort);
+  else if (t.dataset.gdel != null){
+    const g = db.groups[+t.dataset.gdel], used = db.members.filter(m => m.group === g).length;
+    if (!confirm(`소속 "${g}"을(를) 삭제할까요?` + (used ? `\n이 소속인 ${used}명은 '소속 없음'이 됩니다.` : ''))) return;
+    db.groups.splice(+t.dataset.gdel, 1); db.members.forEach(m => { if (m.group === g) m.group = ''; });
+    persist(); renderSettings();
+  } else if (t.dataset.adel != null){
+    const a = db.attrDefs[+t.dataset.adel];
+    if (!confirm(`항목 "${a.name}"을(를) 삭제할까요? 입력된 값도 함께 지워집니다.`)) return;
+    db.attrDefs.splice(+t.dataset.adel, 1); db.members.forEach(m => { if (m.attrs) delete m.attrs[a.id]; });
+    persist(); renderSettings();
+  } else if (t.dataset.mdel){
+    const m = memberById(t.dataset.mdel);
+    if (!confirm(`"${m.name}"을(를) 명단에서 삭제할까요?\n이 사람의 월별 기록도 모두 삭제되며 되돌릴 수 없습니다.`)) return;
+    db.members = db.members.filter(x => x.id !== m.id);
+    for (const k in db.reports) delete db.reports[k][m.id];
+    delete work[m.id]; lsel.delete(m.id);
+    persist(); renderSettings();
+  } else if (t.id === 'aAdd'){
+    const name = $('#aName').value.trim(); if (!name) return toast('이름을 입력하세요.');
+    if (db.members.some(m => m.name === name) && !confirm(`"${name}"은(는) 이미 등록된 이름입니다. 그래도 추가할까요?`)) return;
+    const attrs = {}; $('#addForm').querySelectorAll('[data-attr]').forEach(i => { if (i.value.trim()) attrs[i.dataset.attr] = i.value.trim(); });
+    db.members.push({ id:uid(), name, gender:$('#aGender').dataset.g, group:$('#aGroup').value, type:$('#aType').value, attrs });
+    persist(); renderSettings(); $('#aName').focus(); toast(name + ' 등록했습니다.');
+  }
+});
+$('#p-set').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('#addForm input')) $('#aAdd').click();
+  const sh = e.target.closest && e.target.closest('th[data-msort]');
+  if (sh && e.target === sh && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); mSortBy(sh.dataset.msort); }
+});
+$('#mTable').addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'selAll'){ sel = el.checked ? new Set(db.members.map(m => m.id)) : new Set(); $('#mTable').querySelectorAll('[data-sel]').forEach(c => c.checked = el.checked); return updateSel(); }
+  const tr = el.closest('tr[data-id]'); if (!tr) return;
+  if (el.hasAttribute('data-sel')){ if (el.checked) sel.add(tr.dataset.id); else sel.delete(tr.dataset.id); return updateSel(); }
+  const m = memberById(tr.dataset.id); if (!m) return;
+  if (el.dataset.k){
+    if (el.dataset.k === 'name' && !el.value.trim()){ el.value = m.name; return toast('이름은 비울 수 없습니다.'); }
+    m[el.dataset.k] = el.value.trim();
+  } else if (el.dataset.ak){ m.attrs = m.attrs || {}; m.attrs[el.dataset.ak] = el.value.trim(); }
+  persist();
+});
+$('#bulkBtn').onclick = () => {
+  const lines = $('#bulkIn').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return toast('등록할 내용을 입력하세요.');
+  let add = 0; const skip = [];
+  lines.forEach(l => {
+    const p = l.split(/\t|,/).map(s => s.trim()), name = p[0];
+    if (!name || /^이름$/.test(name)) return;
+    if (db.members.some(m => m.name === name)) { skip.push(name); return; }
+    const type = TYPES.includes((p[3]||'').toUpperCase()) ? p[3].toUpperCase() : 'P';
+    const attrs = {}; db.attrDefs.forEach((a,i) => { if (p[4+i]) attrs[a.id] = p[4+i]; });
+    db.members.push({ id:uid(), name, gender:parseGender(p[1]), group:addGroup(p[2]), type, attrs }); add++;
+  });
+  persist(); renderSettings();
+  if (add) $('#bulkIn').value = '';
+  toast(`${add}명 등록` + (skip.length ? ` · 중복 ${skip.length}명 제외 (${skip.slice(0,3).join(', ')}${skip.length > 3 ? ' 외' : ''})` : ''));
+};
+$('#expBtn').onclick = () => download(`ServiceReport_데이터_${stamp()}.json`, JSON.stringify({ app:'Service Report', version:VERSION, exported:new Date().toISOString(), ...db }, null, 2), 'application/json');
+$('#impBtn').onclick = () => $('#impFile').click();
+$('#impFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!Array.isArray(d.members) || typeof d.reports !== 'object') throw 0;
+      if (!confirm(`불러오면 현재 데이터(명단 ${db.members.length}명, 기록 ${Object.keys(db.reports).length}개월)가 파일 내용(명단 ${d.members.length}명, 기록 ${Object.keys(d.reports).length}개월)으로 교체되고, 구글 시트에도 그대로 저장됩니다. 계속할까요?`)) return;
+      db = norm(d); persist(); dirty = false; openMonth(ym); renderSettings(); toast('불러왔습니다.');
+    } catch(err) { toast('이 툴에서 내보낸 백업 파일이 아닙니다.'); }
+  };
+  rd.readAsText(f); e.target.value = '';
+};
+$('#relBtn').onclick = () => {
+  $('#relBody').innerHTML = RELEASES.map(r => `<div class="rel"><b>${r.v}</b><small>${r.d}</small><ul>${r.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+  $('#relDlg').showModal();
+};
+
+$('#verTag').textContent = VERSION; $('#lgVer').textContent = VERSION;
+/* ================= 로그인 · 구글 시트 동기화 ================= */
+const API_URL = '';   // ← Apps Script 웹 앱 주소(…/exec)를 넣어 두면 기기마다 입력하지 않아도 됩니다.
+const AUTH_KEY = 'timeReportTool.auth', API_KEY = 'timeReportTool.api', SYNC_KEY = 'timeReportTool.sync';
+const ls = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e) { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} },
+  del(k){ try { localStorage.removeItem(k); } catch(e) {} }
+};
+(function(){ // 연결 링크(?api=…)로 열었을 때 서버 주소 저장
+  try {
+    const u = new URLSearchParams(location.search).get('api');
+    if (u && /^https:\/\/script\.google(usercontent)?\.com\//.test(u)){ ls.set(API_KEY, u); history.replaceState(null, '', location.pathname); }
+  } catch(e) {}
+})();
+let auth = ls.get(AUTH_KEY, null);
+let sync = Object.assign({ rev:'0', pending:false, at:'' }, ls.get(SYNC_KEY, {}));
+let syncBusy = false, syncTimer = 0, sheetUrl = ls.get('timeReportTool.sheetUrl', '');
+const apiUrl = () => ls.get(API_KEY, '') || API_URL;
+const saveSync = () => ls.set(SYNC_KEY, sync);
+
+async function api(action, body){
+  const url = apiUrl(); if (!url) throw new Error('no_url');
+  let res, j;
+  try {
+    res = await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action, token: auth && auth.token }, body || {})) });
+  } catch(e) { throw new Error('network'); }
+  try { j = await res.json(); } catch(e) { throw new Error('bad_response'); }
+  if (!j.ok){ const e = new Error(j.error || 'error'); e.data = j; if (j.error === 'auth') onAuthLost(); throw e; }
+  return j;
+}
+
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e) {}
+  sync.pending = true; saveSync(); scheduleSync();
+  return true;
+}
+function scheduleSync(delay){ clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(), delay == null ? 700 : delay); setSync('pending'); }
+async function syncNow(force){
+  if (!auth) return;
+  if (syncBusy){ scheduleSync(1000); return; }
+  if (!sync.pending){ setSync('ok'); return; }
+  syncBusy = true; setSync('busy');
+  const snap = JSON.stringify(db);
+  try {
+    const r = await api('save', { db: JSON.parse(snap), baseRev: sync.rev, force: !!force });
+    sync.rev = r.rev; sync.at = new Date().toISOString();
+    if (JSON.stringify(db) === snap) sync.pending = false;
+    saveSync();
+    if (sync.pending) scheduleSync(); else setSync('ok');
+  } catch(e) {
+    if (e.message === 'conflict'){ setSync('conflict'); $('#conflictDlg').open || $('#conflictDlg').showModal(); }
+    else if (e.message !== 'auth'){ setSync('offline'); clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(), 30000); }
+  } finally { syncBusy = false; }
+}
+function applyServer(sdb, rev){
+  db = norm(sdb);
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e) {}
+  sync.rev = rev; sync.pending = false; sync.at = new Date().toISOString(); saveSync();
+  if (!dirty) work = JSON.parse(JSON.stringify(db.reports[ym] || {}));
+  setDirty(dirty); renderActive(); setSync('ok');
+}
+function keepSheetUrl(u){ if (u){ sheetUrl = u; ls.set('timeReportTool.sheetUrl', u); if (auth) renderAcct(); } }
+async function refreshFromServer(full){
+  if (!auth || syncBusy) return;
+  if (sync.pending){ syncNow(); return; }
+  try {
+    if (!full){ const r = await api('rev'); if (r.rev === sync.rev){ setSync('ok'); return; } }
+    if (dirty){ setSync('stale'); return; }
+    const l = await api('load'); keepSheetUrl(l.sheetUrl);
+    if (l.rev !== sync.rev || full){ const changed = l.rev !== sync.rev; applyServer(l.db, l.rev); if (changed && !full) toast('다른 기기에서 바뀐 내용을 불러왔습니다.'); }
+    else setSync('ok');
+  } catch(e) { if (e.message !== 'auth') setSync('offline'); }
+}
+const SYNC_TXT = { ok:'저장됨', busy:'저장 중…', pending:'변경 대기', offline:'오프라인 · 연결되면 저장', conflict:'충돌 확인 필요', stale:'새 자료 있음' };
+function setSync(s){
+  const b = $('#syncBadge'); if (!b) return;
+  b.hidden = !auth; b.dataset.s = s;
+  b.textContent = '☁ ' + (SYNC_TXT[s] || '');
+  b.title = s === 'ok' && sync.at ? '구글 시트 저장 ' + fmtAt(sync.at) : s === 'stale' ? '보고 탭을 저장하면 최신 자료와 함께 맞춰집니다' : '';
+  const st = $('#acctSync'); if (st) st.textContent = b.textContent + (s === 'ok' && sync.at ? ' · ' + fmtAt(sync.at) : '');
+}
+$('#syncBadge').onclick = () => { if ($('#syncBadge').dataset.s === 'conflict') $('#conflictDlg').showModal(); else sync.pending ? syncNow() : refreshFromServer(); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && auth) refreshFromServer(); });
+window.addEventListener('online', () => { if (auth) refreshFromServer(); });
+window.addEventListener('focus', () => { if (auth) refreshFromServer(); });
+
+/* 충돌 처리 */
+$('#cfServer').onclick = async () => {
+  $('#conflictDlg').close();
+  try { const l = await api('load'); keepSheetUrl(l.sheetUrl); dirty = false; applyServer(l.db, l.rev); openMonth(ym); toast('구글 시트의 최신 자료를 불러왔습니다.'); }
+  catch(e) { toast('불러오지 못했습니다. 연결을 확인하세요.'); setSync('conflict'); }
+};
+$('#cfLocal').onclick = () => { $('#conflictDlg').close(); sync.pending = true; saveSync(); syncNow(true); };
+$('#cfBackup').onclick = () => $('#expBtn').click();
+
+/* 로그인 화면 */
+let lgMode = 'login';
+function lgSet(mode, msg){
+  lgMode = mode;
+  const url = apiUrl();
+  $('#lgUrlBox').hidden = mode !== 'url';
+  $('#lgCred').hidden = mode === 'url';
+  $('#lgPw2Box').hidden = mode !== 'setup';
+  $('#lgSetupNote').hidden = mode !== 'setup';
+  $('#lgUrlEdit').hidden = mode === 'url';
+  $('#lgBtn').textContent = mode === 'url' ? '연결' : mode === 'setup' ? '계정 만들고 시작' : '로그인';
+  $('#lgPw').autocomplete = mode === 'setup' ? 'new-password' : 'current-password';
+  $('#lgSub').textContent = mode === 'url' ? '구글 시트 서버 주소를 입력하세요.' : mode === 'setup' ? '처음 사용합니다.' : '로그인하세요.';
+  if (mode === 'url') $('#lgUrl').value = url;
+  $('#lgErr').textContent = msg || '';
+  setTimeout(() => (mode === 'url' ? $('#lgUrl') : $('#lgId')).focus(), 50);
+}
+async function showLogin(msg){
+  document.body.classList.add('locked'); $('#loginView').hidden = false;
+  if (!apiUrl()) return lgSet('url', msg);
+  lgSet('login', msg || '서버 확인 중…'); $('#lgBtn').disabled = true;
+  try { const s = await api('status'); lgSet(s.initialized ? 'login' : 'setup', msg); }
+  catch(e) { lgSet('login', '서버에 연결할 수 없습니다. 인터넷 연결이나 서버 주소를 확인하세요.'); }
+  finally { $('#lgBtn').disabled = false; }
+}
+function hideLogin(){ document.body.classList.remove('locked'); $('#loginView').hidden = true; $('#lgPw').value = ''; $('#lgPw2').value = ''; }
+function onAuthLost(){
+  if (!auth) return;
+  auth = null; ls.del(AUTH_KEY); setSync('');
+  showLogin('로그인이 만료되었습니다. 다시 로그인하세요.');
+}
+const LG_ERR = { wrong:'ID 또는 비밀번호가 맞지 않습니다.', invalid:'ID를 입력하고 비밀번호는 6자 이상으로 정하세요.', not_initialized:'아직 계정이 없습니다.',
+  already_initialized:'이미 계정이 있습니다. 로그인하세요.', network:'서버에 연결할 수 없습니다.', bad_response:'서버 주소가 올바르지 않습니다. 웹 앱 URL(…/exec)인지 확인하세요.', no_url:'서버 주소를 입력하세요.' };
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn = $('#lgBtn'); if (btn.disabled) return;
+  $('#lgErr').textContent = ''; btn.disabled = true;
+  try {
+    if (lgMode === 'url'){
+      const u = $('#lgUrl').value.trim();
+      if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(u)){ $('#lgErr').textContent = 'Apps Script 웹 앱 주소(https://script.google.com/…/exec)를 붙여넣으세요.'; return; }
+      ls.set(API_KEY, u); btn.disabled = false; return showLogin();
+    }
+    const id = $('#lgId').value.trim(), pw = $('#lgPw').value;
+    if (lgMode === 'setup'){
+      if (!id || pw.length < 6){ $('#lgErr').textContent = LG_ERR.invalid; return; }
+      if (pw !== $('#lgPw2').value){ $('#lgErr').textContent = '비밀번호 확인이 맞지 않습니다.'; return; }
+    }
+    const r = await api(lgMode === 'setup' ? 'setup' : 'login', { id, pw });
+    auth = { token:r.token, id:r.id }; ls.set(AUTH_KEY, auth);
+    await afterLogin();
+  } catch(err) {
+    const d = err.data || {};
+    $('#lgErr').textContent = err.message === 'locked' ? `여러 번 틀려 ${Math.max(1, Math.ceil((d.until - Date.now()) / 60000))}분 동안 로그인할 수 없습니다.`
+      : err.message === 'wrong' && d.left ? `${LG_ERR.wrong} (남은 시도 ${d.left}회)` : (LG_ERR[err.message] || '로그인하지 못했습니다. (' + err.message + ')');
+    if (err.message === 'already_initialized') lgSet('login', $('#lgErr').textContent);
+  } finally { btn.disabled = false; }
+};
+$('#lgUrlEdit').onclick = () => lgSet('url');
+async function afterLogin(){
+  const l = await api('load'); keepSheetUrl(l.sheetUrl);
+  const local = load(), localN = local.members.length + Object.keys(local.reports).length;
+  const serverEmpty = !l.db.members.length && !Object.keys(l.db.reports).length;
+  hideLogin(); renderAcct();
+  if (localN && sync.pending){ db = local; sync.pending = true; saveSync(); openMonth(ym); await syncNow(); return; }
+  if (localN && serverEmpty && sync.rev === '0'){
+    if (confirm(`이 기기에 저장된 자료(명단 ${local.members.length}명, 기록 ${Object.keys(local.reports).length}개월)가 있습니다.\n구글 시트로 올릴까요?`)){
+      db = local; sync.rev = l.rev; sync.pending = true; saveSync(); openMonth(ym); await syncNow(); toast('구글 시트로 올렸습니다.'); return;
+    }
+  } else if (localN && sync.rev === '0' && JSON.stringify(norm(local)) !== JSON.stringify(norm(l.db))){
+    if (confirm('이 기기에만 있던 자료는 구글 시트의 자료로 바뀝니다.\n바꾸기 전에 이 기기 자료를 백업 파일로 내려받을까요?')) $('#expBtn').click();
+  }
+  dirty = false; applyServer(l.db, l.rev); openMonth(ym);
+}
+
+/* 설정 > 계정 */
+function renderAcct(){
+  $('#acctId').textContent = auth ? auth.id : '-';
+  $('#acctSheet').hidden = !sheetUrl; if (sheetUrl) $('#acctSheet').href = sheetUrl;
+  $('#acctUrl').textContent = apiUrl() ? apiUrl().replace(/^https:\/\//, '').slice(0, 38) + '…' : '-';
+  $('#acctSync').textContent = $('#syncBadge').textContent;
+}
+$('#acctSyncBtn').onclick = async () => { if (sync.pending) await syncNow(); else await refreshFromServer(true); toast('구글 시트와 맞췄습니다.'); };
+$('#acctLink').onclick = () => copyText(location.origin + location.pathname + '?api=' + encodeURIComponent(apiUrl()), '연결 링크를 복사했습니다. 휴대폰 등 다른 기기에서 이 링크로 처음 여세요.');
+$('#pwForm').onsubmit = async e => {
+  e.preventDefault();
+  const o = $('#pwOld').value, n = $('#pwNew').value, n2 = $('#pwNew2').value;
+  if (n.length < 6) return toast('새 비밀번호는 6자 이상으로 정하세요.');
+  if (n !== n2) return toast('새 비밀번호 확인이 맞지 않습니다.');
+  try {
+    const r = await api('changePw', { oldPw:o, newPw:n });
+    auth.token = r.token; ls.set(AUTH_KEY, auth); e.target.reset();
+    toast('비밀번호를 바꿨습니다. 다른 기기는 다시 로그인해야 합니다.');
+  } catch(err) { toast(err.message === 'wrong' ? '현재 비밀번호가 맞지 않습니다.' : '바꾸지 못했습니다. 연결을 확인하세요.'); }
+};
+$('#logoutBtn').onclick = async () => {
+  if (!confirm(sync.pending || dirty ? '아직 구글 시트에 저장되지 않은 변경이 있습니다. 그래도 로그아웃할까요?' : '로그아웃할까요? 이 기기에 남은 자료는 지워집니다.')) return;
+  try { await api('logout'); } catch(e) {}
+  auth = null; ls.del(AUTH_KEY); ls.del(KEY); ls.del(SYNC_KEY); ls.del('timeReportTool.sheetUrl');
+  sync = { rev:'0', pending:false, at:'' }; db = norm(); dirty = false; work = {};
+  clearTimeout(syncTimer); setSync(''); openMonth(ym); showLogin();
+};
+
+/* ---------- 시작 ---------- */
+$('#yYear').value = now.getMonth() >= 8 ? now.getFullYear() + 1 : now.getFullYear();
+openMonth(ym);
+if (auth){ hideLogin(); renderAcct(); sync.pending ? syncNow() : refreshFromServer(true); }
+else showLogin();
+</script>
+</body>
+</html>
