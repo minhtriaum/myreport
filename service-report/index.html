@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Service Report">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6f6b'/%3E%3Cpath d='M18 44V30M30 44V22M42 44V34' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
-<title>Service Report v1.9</title>
+<title>Service Report v1.91</title>
 <style>
 :root{
   --bg:#f4f5f2; --card:#ffffff; --ink:#1d2623; --sub:#66716c; --line:#dfe3de;
@@ -59,7 +59,11 @@ textarea{width:100%;min-height:120px;resize:vertical;font-family:inherit}
 .nm.gf{background:var(--sis);color:var(--sis-ink)}
 .savebox{display:flex;flex-direction:column;align-items:center;gap:2px}
 .savebox small{font-size:11px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
-.savebox small.dirty{color:var(--warn);font-weight:700}
+.savebox small{font-size:12px}
+.savebox small.dirty{color:var(--accent)}
+label.chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:13px;padding:0 4px;white-space:nowrap}
+label.chk input{width:16px;height:16px;accent-color:var(--accent)}
+label.chk b{font-weight:600;color:var(--sub)}
 .tv{font-weight:600;color:var(--sub)}
 #listTable input[type=number]::-webkit-outer-spin-button,#listTable input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #listTable input[type=number]{-moz-appearance:textfield;appearance:textfield}
@@ -174,7 +178,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .cf-btns small{font-weight:400;font-size:12px;opacity:.85}
 #listTable.sel-off tr>*:first-child{display:none}
 @media (max-width:720px){
-  body{font-size:15px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  body{font-size:15px}
   input[type=text],input[type=number],input[type=month],input[type=search],input[type=password],input[type=url],select,textarea{font-size:16px;min-height:40px}
   .btn{min-height:40px}
   .btn.sm{min-height:36px;font-size:13px}
@@ -191,7 +195,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
   .card{padding:12px;margin-bottom:12px}
   details.card>summary{font-size:16px;padding:2px 0}
   .card .hint{font-size:12.5px}
-  #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 
   /* 보고: 상단 */
   #p-list .card>.bar:first-child{gap:8px}
@@ -203,10 +207,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
   #partBar>.btn{flex:1 1 calc(50% - 8px)}
   #partBar>.sp,#copyBar>.sp{display:none}
   #copyBar>[data-lall]{flex:1 1 calc(50% - 8px)}
-  #p-list .savebox{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row-reverse;justify-content:space-between;align-items:center;
-    padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(20,30,28,.06)}
-  #p-list .savebox .btn{min-width:132px;min-height:44px;font-size:16px}
-  #p-list .savebox small{font-size:13px}
+  #p-list .savebox{flex:1 1 100%;align-items:center;margin-top:-2px}
+  #p-list .savebox small{font-size:12.5px}
+  #filterBar>label.chk{flex:1 1 100%;min-height:36px;font-size:14.5px}
   #filterBar>input,#filterBar>select{flex:1 1 calc(50% - 8px);min-width:0}
   #filterBar>#fName{flex-basis:100%;width:auto!important}
   #filterBar>#fReset{flex:1 1 100%}
@@ -332,7 +335,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
         <button class="btn sm noprint" id="mNext" aria-label="다음 달">▶</button>
       </div>
       <span class="sp"></span>
-      <div class="savebox"><button class="btn pri noprint" id="saveBtn">저장</button><small id="saveState">기록 없음</small></div>
+      <div class="savebox"><small id="saveState">기록 없음</small></div>
     </div>
     <details class="toolbox noprint" id="toolBox">
       <summary id="toolSum">필터 · 도구</summary>
@@ -347,6 +350,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
           <option value="name:1">이름순</option><option value="hours:-1">시간 많은 순</option><option value="hours:1">시간 적은 순</option>
           <option value="study:-1">연구 많은 순</option><option value="type:1">구분순</option><option value="part:-1">참여 Y 먼저</option><option value="group:1">소속순</option>
         </select>
+        <label class="chk" id="fEmptyBox"><input type="checkbox" id="fEmpty"> 시간 미입력만 <b id="fEmptyN"></b></label>
         <button class="btn sm" id="fReset">필터 해제</button>
       </div>
       <div class="bar tools">
@@ -574,8 +578,12 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 <div id="toast" role="status"></div>
 
 <script>
-const VERSION = 'v1.9';
+const VERSION = 'v1.91';
 const RELEASES = [
+  { v:'v1.91', d:'2026-12-02', items:[
+    '[수정] 보고 › 필터 · 도구: 시간 미입력만 보기 필터 추가 (미입력 인원 수 표시)',
+    '[수정] 보고: 값을 입력하면 자동 저장 (저장 버튼 삭제, 저장 상태 · 일시 표시)'
+  ]},
   { v:'v1.9', d:'2026-12-02', items:[
     '[업데이트] 로그인 화면 추가 (ID/비밀번호, 처음 사용 시 계정 만들기, 5회 실패 시 10분 잠금, 30일 로그인 유지)',
     '[업데이트] 저장소를 구글 스프레드시트로 변경 (Apps Script 서버) — 명단 · 보고 · 설정 시트에 자동 저장, 여러 기기에서 같은 자료 사용',
@@ -829,7 +837,7 @@ function renderActive(){
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   if (b.dataset.p === 'year'){
-    if (dirty && confirm('보고 탭에 저장하지 않은 입력이 있습니다.\n저장하지 않은 자료는 연간 분석에 나오지 않습니다. 저장하고 이동할까요?')) $('#saveBtn').click();
+    saveMonth();
     const [y, m] = ym.split('-').map(Number);
     $('#yYear').value = $('#yMode').value === 'svc' && m >= 9 ? y + 1 : y;
   }
@@ -869,11 +877,22 @@ function rec(id){
 }
 const cleanRec = r => ({ type:r.type, part:r.part, study:+r.study||0, hours:+r.hours||0, note:r.note||'', noteHours:+r.noteHours||0 });
 function fmtAt(iso){ const d = new Date(iso); return isNaN(d) ? '' : `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+let autoTimer = 0;
 function setDirty(v){
   dirty = v; const s = $('#saveState'), at = db.savedAt[ym];
-  s.textContent = v ? '저장 안 됨' : db.reports[ym] ? (at ? fmtAt(at) : '저장됨') : '기록 없음';
+  s.textContent = v ? '저장 중…' : db.reports[ym] ? (at ? '자동 저장 · ' + fmtAt(at) : '저장됨') : '기록 없음';
   s.title = v ? '' : db.reports[ym] && at ? '마지막 저장 일시' : '';
   s.classList.toggle('dirty', v);
+  clearTimeout(autoTimer);
+  if (v) autoTimer = setTimeout(() => saveMonth(), 800);
+}
+/* 현재 달 보고를 저장 (입력 후 자동 호출) */
+function saveMonth(){
+  clearTimeout(autoTimer);
+  if (!dirty || !db.members.length) return;
+  const out = {}; db.members.forEach(m => { const r = rec(m.id); delete r._auto; out[m.id] = cleanRec(r); });
+  db.reports[ym] = out; db.savedAt[ym] = new Date().toISOString();
+  persist(); setDirty(false);
 }
 const isEntered = r => !!r && (r.part === 'Y' || +r.hours > 0 || +r.study > 0 || +r.noteHours > 0 || !!String(r.note || '').trim());
 function fillFilters(){
@@ -900,6 +919,7 @@ function visible(){
     if (t && r.type !== t) return false;
     if (p && r.part !== p) return false;
     if (g === '__none' ? !!m.group : (g && m.group !== g)) return false;
+    if ($('#fEmpty').checked && +r.hours > 0) return false;
     return true;
   }).sort((a,b) => {
     const x = sortVal(a, sortKey), y = sortVal(b, sortKey);
@@ -915,7 +935,7 @@ function updateHead(){
     th.textContent = th.dataset.label + (on ? (sortDir > 0 ? ' ▲' : ' ▼') : '');
     th.setAttribute('aria-sort', on ? (sortDir > 0 ? 'ascending' : 'descending') : 'none');
   });
-  const n = ['fName','fType','fPart','fGroup'].filter(id => $('#'+id).value).length;
+  const n = ['fName','fType','fPart','fGroup'].filter(id => $('#'+id).value).length + ($('#fEmpty').checked ? 1 : 0);
   $('#toolSum').textContent = '필터 · 도구' + (n ? ` · 필터 ${n}개 적용 중` : '') + (typeEdit ? ' · 구분 수정 중' : '');
 }
 function copyRows(){ const v = db.members.length ? visible() : []; const p = v.filter(m => lsel.has(m.id)); return p.length ? p : v; }
@@ -953,11 +973,13 @@ document.addEventListener('click', e => {
   if (!ms.length) return toast('먼저 바꿀 사람을 체크하세요.');
   ms.forEach(m => rec(m.id).part = b.dataset.pset);
   setDirty(true); renderList();
-  toast(`${ms.length}명의 참여를 ${b.dataset.pset}(으)로 바꿨습니다. 저장을 눌러야 반영됩니다.`);
+  toast(`${ms.length}명의 참여를 ${b.dataset.pset}(으)로 바꿨습니다.`);
 });
 
 function renderList(){
   fillFilters(); updateHead();
+  const emptyN = db.members.filter(m => !(+rec(m.id).hours > 0)).length;
+  $('#fEmptyN').textContent = db.members.length ? `(${emptyN}명)` : '';
   const body = $('#listBody');
   if (!db.members.length){
     body.innerHTML = '<tr><td colspan="9" class="empty">등록된 이름이 없습니다. 설정 탭에서 명단을 등록하거나 월별 보고 불러오기를 이용하세요. 다른 기기나 이전 파일에서 쓰던 데이터는 설정 › 전체 백업에서 불러올 수 있습니다.</td></tr>';
@@ -1018,22 +1040,19 @@ $('#listBody').addEventListener('change', e => {
   updateCopyCount();
 });
 ['fName','fType','fPart','fGroup'].forEach(id => $('#'+id).addEventListener('input', renderList));
-$('#fReset').onclick = () => { ['fName','fType','fPart','fGroup'].forEach(id => $('#'+id).value = ''); renderList(); };
+$('#fEmpty').addEventListener('change', renderList);
+$('#fReset').onclick = () => { ['fName','fType','fPart','fGroup'].forEach(id => $('#'+id).value = ''); $('#fEmpty').checked = false; renderList(); };
 function changeMonth(v){
   if (!v || v === ym) { $('#ym').value = ym; return; }
-  if (dirty && !confirm('저장하지 않은 변경이 있습니다. 저장하지 않고 이동할까요?')) { $('#ym').value = ym; return; }
+  saveMonth();
   openMonth(v);
 }
 function shiftMonth(d){ const [y,m] = ym.split('-').map(Number); const dt = new Date(y, m-1+d, 1); changeMonth(dt.getFullYear() + '-' + pad(dt.getMonth()+1)); }
 $('#ym').onchange = e => changeMonth(e.target.value);
 $('#mPrev').onclick = () => shiftMonth(-1);
 $('#mNext').onclick = () => shiftMonth(1);
-$('#saveBtn').onclick = () => {
-  if (!db.members.length) return toast('저장할 명단이 없습니다.');
-  const out = {}; db.members.forEach(m => { const r = rec(m.id); delete r._auto; out[m.id] = cleanRec(r); });
-  db.reports[ym] = out; db.savedAt[ym] = new Date().toISOString();
-  if (persist()) { setDirty(false); toast(ym + ' 저장했습니다. 연간 분석에 반영됩니다.'); }
-};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ saveMonth(); if (auth && sync.pending) syncNow(); } });
+window.addEventListener('pagehide', () => saveMonth());
 
 /* 텍스트 복사 */
 const COPY_KEY = 'timeReportTool.copyCols';
@@ -1068,7 +1087,7 @@ $('#copyGo').onclick = () => {
   }
   copyText(lines.join('\n'), rows.length + '명 자료를 복사했습니다.');
 };
-window.addEventListener('beforeunload', e => { if (dirty || (auth && sync.pending)) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', () => saveMonth());
 
 /* Excel 내보내기 / 불러오기 */
 const gStyle = m => m.gender === '남' ? 'nm' : m.gender === '여' ? 'nf' : 'n0';
